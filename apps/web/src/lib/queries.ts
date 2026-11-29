@@ -1,5 +1,5 @@
 import { QueryClient, useQuery } from '@tanstack/react-query';
-import type { MapData, ModuleDetail } from '@contikids/shared';
+import type { MapData, ModuleDetail, RewardsData, ProfileData } from '@contikids/shared';
 import { api } from './api';
 
 /**
@@ -12,11 +12,11 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const mapKey = ['me', 'map'] as const;
+export const studentKey = ['me'] as const;
 
 /** Mapa de islas + monedas y XP del alumno (el HUD también lee de aquí). */
 export function useMap() {
-  return useQuery({ queryKey: mapKey, queryFn: () => api<MapData>('/me/map') });
+  return useQuery({ queryKey: [...studentKey, 'map'], queryFn: () => api<MapData>('/me/map') });
 }
 
 /** Los 3 submódulos de un módulo. `ref` = código (m1) o id. */
@@ -25,5 +25,19 @@ export function useModuleDetail(ref: string | undefined) {
     queryKey: ['modules', ref?.toLowerCase()],
     queryFn: () => api<ModuleDetail>(`/modules/${encodeURIComponent(ref ?? '')}`),
     enabled: Boolean(ref),
+  });
+}
+
+export function useRewards() {
+  return useQuery({
+    queryKey: [...studentKey, 'rewards'],
+    queryFn: () => api<RewardsData>('/me/rewards'),
+  });
+}
+
+export function useProfile() {
+  return useQuery({
+    queryKey: [...studentKey, 'profile'],
+    queryFn: () => api<ProfileData>('/me/profile'),
   });
 }

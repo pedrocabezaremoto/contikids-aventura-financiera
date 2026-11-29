@@ -138,3 +138,18 @@
     transition: none !important;
   }
 }
+
+.module-progress,
+.module-progress::-webkit-progress-bar {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-sky-b);
+}
+.module-progress::-webkit-progress-value {
+  background: var(--color-teal-shadow);
+}
+.module-progress::-moz-progress-bar {
+  background: var(--color-teal-shadow);
+}

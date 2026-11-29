@@ -3,14 +3,22 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
-## 2026-11-29 — Sub-fase 2.4 implementada y verificada en local (CU-06 / CU-06.1)
+## 2026-11-29 — Sub-fase 2.5 implementada y verificada en local
+
+- **Recompensas.** `GET /api/v1/me/rewards` exige rol `STUDENT` y toma el alumno de la sesión. Devuelve monedas Waddles y XP de su saldo, el catálogo completo con la fecha de obtención de cada medalla ganada, las mejores estrellas de Quiz y Prueba por módulo y sus diez premios más recientes. La vitrina muestra cómo ganar las pendientes y usa el rombo SVG local mientras llega el arte definitivo.
+- **Perfil.** `GET /api/v1/me/profile` exige el mismo rol. La pantalla muestra avatar, nombre, grado, sección, monedas, XP, medallas ganadas y el avance de M1–M5 con el mismo cálculo del mapa. Al terminar una actividad se actualizan las consultas de ambas pantallas. Salir sigue disponible también durante la carga y ante un error.
+- **Pruebas.** Pasaron lint, typecheck y el build completo. Vitest pasó 20 pruebas de shared y 3 de web. Jest pasó 52 unitarias de API y 21 de integración HTTP/Prisma exclusivamente en `contikids_test`. Se cubrieron los permisos de ambas rutas, el aislamiento entre alumnos, el perfil inicial, M1 completado, fechas, estrellas y el límite y orden del historial.
+- **Chrome headless.** Con el build local y respuestas HTTP simuladas se comprobaron ambas rutas a 360×740, 390×844, 412×915, 768×1024 y 1366×900. En 360×740 el documento midió 360 px, la menor dimensión táctil fue de 63 px y la vitrina tuvo una columna. En escritorio tuvo tres. Se verificaron carga, alumno sin progreso, catálogo vacío, error con reintento y Salir hasta la bienvenida. Se registraron cero solicitudes externas.
+- **Pendiente.** La 2.5 queda para revisión y validación en producción. La 2.6 sigue pendiente e incluye el cierre integral de M1 y los datos demo.
+
+## 2026-11-29 — Sub-fase 2.4 cerrada y verificada en producción (CU-06 / CU-06.1)
 
 - **Prueba de M1.** La tarjeta Prueba abre `/mapa/m1/prueba`. El alumno clasifica cada movimiento como ingreso o gasto, recibe una pista al primer fallo y ve la explicación y la clasificación correcta al cerrar la pregunta. La pantalla aprobada muestra la medalla «Maestro del Dinero», las estrellas, el premio concedido y el regreso al mapa. «Por mejorar» ofrece reintentar desde cero o repasar la lección. El confeti respeta la preferencia de movimiento reducido.
 - **Calificación y progreso.** Las cuatro rutas de Quiz admiten EXAM. Exigen rol estudiante, módulo accesible y Quiz completado. El servidor calcula la nota y las estrellas con las reglas compartidas y compara la nota con `SystemSettings.minPassingScore` (70 % por defecto). Un fallo guarda el intento, el tiempo y las mejores marcas. M1 sigue al 66 % hasta el primer aprobado.
 - **Primer aprobado.** Una transacción cierra el intento, registra `RewardGrant EXAM:M1` (+50 XP y +5 monedas), asigna la medalla, completa EXAM y M1 al 100 % y abre M2 «La balanza mágica» y su lección provisional. Su Quiz y su Prueba figuran como «Próximamente». Los cierres duplicados y los repasos, incluso fallidos, conservan los premios y el desbloqueo.
 - **Verificación local.** Pasaron lint, typecheck y build completo. Vitest pasó 20 pruebas de shared y 3 de web. Jest pasó 48 unitarias de API y 17 de integración HTTP/Prisma exclusivamente en `contikids_test`. Se verificaron el borde 69/70, un cambio del mínimo en BD, fallo y reintento, repaso tras aprobar y cierres simultáneos sobre el mismo intento y sobre dos distintos.
 - **Chrome a 360×740.** Sobre el build local, con respuestas HTTP simuladas, se verificaron la entrada desde la tarjeta, la clasificación, la pista, ambos resultados, el reintento, el regreso al mapa y la lección provisional de M2. También se probaron carga, vacío, error recuperable y repaso con movimiento reducido. El documento midió 360 px de ancho en las seis capturas, las categorías quedaron en una columna, el control más pequeño midió 56 px de alto y se registraron cero solicitudes externas.
-- **Pendiente.** Revisión y validación de 2.4 en producción. Siguen pendientes la 2.5 (Recompensas y Perfil) y la 2.6 (contenido completo, progreso demo y cierre de M1).
+- **Producción.** Pedro validó el commit `ed591b6`. El primer aprobado concedió +50 XP, el bono de +5 monedas y la medalla «Maestro del Dinero». M1 quedó al 100 % y se desbloqueó M2 «La balanza mágica».
 
 ## 2026-11-29 — Sub-fase 2.3 cerrada y verificada en producción (CU-05)
 

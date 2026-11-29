@@ -5,30 +5,7 @@ import { GAME_RULES, type ExamResult as ExamOutcome } from '@contikids/shared';
 import { Waddles } from '../components/ui';
 import { CoinIcon, StarIcon, XpIcon } from './icons';
 
-function Medal({ name, color }: { name: string; color: string }) {
-  return (
-    <figure className="flex flex-col items-center">
-      <svg width="108" height="100" viewBox="0 0 108 100" aria-hidden="true">
-        <path d="m34 56-9 39 17-9 10 10 8-37m-5-3 10 40 9-11 16 7-15-41" fill="var(--color-blue)" />
-        <rect
-          x="25"
-          y="12"
-          width="58"
-          height="58"
-          rx="12"
-          transform="rotate(45 54 41)"
-          fill={color}
-          stroke="var(--color-gold)"
-          strokeWidth="5"
-        />
-        <StarIcon x="32" y="19" width="44" height="44" />
-      </svg>
-      <figcaption className="rounded-full bg-yellow px-4 py-1 font-display font-extrabold text-ink">
-        {name}
-      </figcaption>
-    </figure>
-  );
-}
+import { Medal } from './Medal';
 
 export function ExamResult({
   result,
@@ -54,7 +31,14 @@ export function ExamResult({
         {result.passed ? '¡Prueba aprobada!' : 'Por mejorar'}
       </h1>
       <section className="card-game flex flex-col items-center gap-3 text-center">
-        {result.passed && <Medal name={result.badgeName} color={color} />}
+        {result.passed && (
+          <figure className="flex flex-col items-center">
+            <Medal color={color} />
+            <figcaption className="rounded-full bg-yellow px-4 py-1 font-display font-extrabold text-ink">
+              {result.badgeName}
+            </figcaption>
+          </figure>
+        )}
         <p className="font-display font-extrabold">Tu nota · {result.score} %</p>
         <span
           role="img"

@@ -11,7 +11,7 @@ import {
 } from '@contikids/shared';
 import { ErrorText, Waddles } from '../components/ui';
 import { api, ApiError } from '../lib/api';
-import { mapKey, useModuleDetail } from '../lib/queries';
+import { studentKey, useModuleDetail } from '../lib/queries';
 import { ExamResult } from './ExamResult';
 import { ClassifyOptions } from './ClassifyOptions';
 import { Diagram } from './Diagram';
@@ -237,7 +237,7 @@ function QuizPlayer({ quiz, exam, color }: { quiz: QuizDetail; exam: boolean; co
     mutationFn: () =>
       api<QuizResult | ExamOutcome>(`/attempts/${attempt.current}/finish`, { method: 'POST' }),
     onSuccess: () => {
-      void cache.invalidateQueries({ queryKey: mapKey });
+      void cache.invalidateQueries({ queryKey: studentKey });
       void cache.invalidateQueries({ queryKey: ['modules'] });
     },
   });

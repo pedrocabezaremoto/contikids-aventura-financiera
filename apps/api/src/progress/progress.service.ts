@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { ProfileData, RewardsData } from '@contikids/shared';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -60,6 +61,87 @@ export class ProgressService {
     ]);
     if (!student) throw new NotFoundException('Alumno no encontrado');
     return { coins: student.coins, xp: student.xp, modules: states.map((s) => s.module) };
+  }
+
+  async getRewards(studentId: number): Promise<RewardsData> {
+    // Una lectura coherente aunque el alumno termine la prueba en otra pestaña.
+    return this.prisma.$transaction(
+      async (db) => {
+        const student = await db.student.findUnique({
+          where: { id: studentId },
+          select: {
+            coins: true,
+            xp: true,
+            rewards: {
+              orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+              take: 10,
+              select: { key: true, xp: true, coins: true, createdAt: true },
+            },
+          },
+        });
+        if (!student) throw new NotFoundException('Alumno no encontrado');
+        const catalog = await db.badge.findMany({
+          orderBy: [{ module: { order: 'asc' } }, { id: 'asc' }],
+          select: {
+            id: true,
+            name: true,
+            imagePath: true,
+            module: { select: { code: true, color: true } },
+            owners: { where: { studentId }, select: { earnedAt: true } },
+          },
+        });
+        const modules = await this.load(studentId, db);
+        return {
+          coins: student.coins,
+          xp: student.xp,
+          badges: catalog.map(({ module, owners, ...badge }) => ({
+            ...badge,
+            moduleCode: module?.code ?? null,
+            moduleColor: module?.color ?? null,
+            earnedAt: owners[0]?.earnedAt.toISOString() ?? null,
+          })),
+          stars: modules.map(({ module, submodules }) => ({
+            moduleCode: module.code,
+            title: module.title,
+            quiz: submodules.find((s) => s.type === 'QUIZ')?.bestStars ?? null,
+            exam: submodules.find((s) => s.type === 'EXAM')?.bestStars ?? null,
+          })),
+          recent: student.rewards.map((reward) => ({
+            ...reward,
+            createdAt: reward.createdAt.toISOString(),
+          })),
+        };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+  }
+
+  async getProfile(studentId: number): Promise<ProfileData> {
+    return this.prisma.$transaction(
+      async (db) => {
+        const student = await db.student.findUnique({
+          where: { id: studentId },
+          select: {
+            fullName: true,
+            avatarColor: true,
+            coins: true,
+            xp: true,
+            section: { select: { code: true, grade: true } },
+            badges: {
+              orderBy: [{ earnedAt: 'desc' }, { badgeId: 'asc' }],
+              select: { badge: { select: { id: true, name: true } } },
+            },
+          },
+        });
+        if (!student) throw new NotFoundException('Alumno no encontrado');
+        return {
+          ...student,
+          badges: student.badges.map(({ badge }) => badge),
+          modules: await this.load(studentId, db),
+        };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
   }
 
   /** GET /modules/:ref — `ref` = id numérico o código ("M1"). Módulo cerrado → 403 CONTENT_LOCKED. */

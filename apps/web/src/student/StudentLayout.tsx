@@ -46,7 +46,7 @@ export function StudentLayout() {
     <div className="min-h-dvh lg:flex">
       <aside className="hidden w-60 shrink-0 flex-col gap-6 p-5 lg:flex">
         <Logo size={120} />
-        <nav aria-label="Principal" className="card-game flex flex-col gap-1 p-2">
+        <nav aria-label="Principal" className="card-game flex flex-col gap-2 p-2">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={link}>
               <Icon />
@@ -75,7 +75,7 @@ export function StudentLayout() {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t-4 border-sky-b bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
       >
-        <div className="mx-auto flex max-w-md gap-1">
+        <div className="mx-auto flex max-w-md gap-2">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={link}>
               <Icon />

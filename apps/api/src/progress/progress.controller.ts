@@ -18,6 +18,16 @@ export class ProgressController {
     return this.progress.getMap(user.sub);
   }
 
+  @Get('me/rewards')
+  rewards(@CurrentUser() user: TokenPayload) {
+    return this.progress.getRewards(user.sub);
+  }
+
+  @Get('me/profile')
+  profile(@CurrentUser() user: TokenPayload) {
+    return this.progress.getProfile(user.sub);
+  }
+
   /** Los 3 submódulos (lección, quiz, prueba) de un módulo. `ref` = id o código (M1). */
   @Get('modules/:ref')
   module(@CurrentUser() user: TokenPayload, @Param('ref') ref: string) {

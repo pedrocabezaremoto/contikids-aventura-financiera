@@ -5,7 +5,7 @@ import type { LessonCompletion, LessonDetail } from '@contikids/shared';
 import confetti from 'canvas-confetti';
 import { ErrorText, Waddles } from '../components/ui';
 import { api } from '../lib/api';
-import { mapKey, useModuleDetail } from '../lib/queries';
+import { studentKey, useModuleDetail } from '../lib/queries';
 import { Diagram } from './Diagram';
 import { lessonSteps } from './lesson-steps';
 import { QueryError } from './QueryState';
@@ -53,7 +53,7 @@ function LessonReader({ lesson }: { lesson: LessonDetail }) {
         body: { timeSecs: Math.max(0, Math.floor((Date.now() - started) / 1000)) },
       }),
     onSuccess: () => {
-      void cache.invalidateQueries({ queryKey: mapKey });
+      void cache.invalidateQueries({ queryKey: studentKey });
       void cache.invalidateQueries({ queryKey: ['modules'] });
     },
   });
