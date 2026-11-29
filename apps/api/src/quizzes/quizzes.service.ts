@@ -14,17 +14,20 @@ export class QuizzesService {
 
   async accessible(studentId: number, id: number, db: Prisma.TransactionClient = this.prisma) {
     const quiz = await db.quiz.findFirst({
-      where: { id, type: 'QUIZ' },
-      select: { moduleId: true },
+      where: { id },
+      select: { moduleId: true, type: true },
     });
-    if (!quiz) throw new NotFoundException('Quiz no encontrado');
+    if (!quiz || quiz.type === 'LESSON') throw new NotFoundException('Quiz no encontrado');
     const detail = await this.progress.getModule(studentId, String(quiz.moduleId), db);
-    if (detail.submodules.find((s) => s.type === 'QUIZ')?.status === 'LOCKED')
+    if (detail.submodules.find((s) => s.type === quiz.type)?.status === 'LOCKED')
       throw new ForbiddenException({
         code: 'CONTENT_LOCKED',
-        message: 'Completa la lección para abrir el Quiz',
+        message:
+          quiz.type === 'EXAM'
+            ? 'Completa el Quiz para abrir la Prueba'
+            : 'Completa la lección para abrir el Quiz',
       });
-    return detail.module;
+    return { module: detail.module, type: quiz.type };
   }
 
   async get(studentId: number, id: number): Promise<QuizDetail> {

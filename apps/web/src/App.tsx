@@ -36,6 +36,8 @@ export function App() {
               <Route path="/mapa" element={<MapPage />} />
               <Route path="/mapa/:code" element={<ModulePage />} />
               <Route path="/mapa/m1/leccion" element={<LessonPage />} />
+              <Route path="/mapa/m1/prueba" element={<QuizPage type="EXAM" />} />
+              <Route path="/mapa/m2/leccion" element={<LessonPage code="m2" />} />
               <Route path="/mapa/m1/quiz" element={<QuizPage />} />
               <Route path="/recompensas" element={<RewardsPage />} />
               <Route path="/perfil" element={<ProfilePage />} />

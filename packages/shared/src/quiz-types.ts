@@ -21,6 +21,7 @@ export interface QuizFeedback {
   hint?: string;
   explanation?: string;
   correctOptionId?: number;
+  correctBuckets?: number[];
   result?: string;
 }
 
@@ -30,3 +31,5 @@ export interface QuizResult {
   coinsAwarded: number;
   xpAwarded: number;
 }
+
+export type ExamResult = QuizResult & ({ passed: true; badgeName: string } | { passed: false });

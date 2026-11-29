@@ -32,3 +32,7 @@ export function summarizeQuiz(groups: Answer[][]) {
     timeSecs,
   };
 }
+
+export function passesExam(score: number, minPassingScore: number) {
+  return score >= minPassingScore;
+}

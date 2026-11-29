@@ -1,4 +1,4 @@
-import { summarizeQuiz } from './score';
+import { passesExam, summarizeQuiz } from './score';
 
 const answer = (tryNumber: number, isCorrect: boolean, timeSeconds = 10) => ({
   tryNumber,
@@ -25,4 +25,12 @@ it('limita el tiempo por respuesta', () => {
   expect(summarizeQuiz([[answer(1, false, 800), answer(2, true, 13)]])).toMatchObject({
     timeSecs: 613,
   });
+});
+
+it.each([
+  [69, 70, false],
+  [70, 70, true],
+  [70, 71, false],
+] as const)('nota %i con mínimo %i → aprobado %s', (score, minimum, passed) => {
+  expect(passesExam(score, minimum)).toBe(passed);
 });

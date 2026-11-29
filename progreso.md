@@ -3,14 +3,23 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
-## 2026-11-25 — Sub-fase 2.3 implementada y verificada en local (CU-05)
+## 2026-11-29 — Sub-fase 2.4 implementada y verificada en local (CU-06 / CU-06.1)
+
+- **Prueba de M1.** La tarjeta Prueba abre `/mapa/m1/prueba`. El alumno clasifica cada movimiento como ingreso o gasto, recibe una pista al primer fallo y ve la explicación y la clasificación correcta al cerrar la pregunta. La pantalla aprobada muestra la medalla «Maestro del Dinero», las estrellas, el premio concedido y el regreso al mapa. «Por mejorar» ofrece reintentar desde cero o repasar la lección. El confeti respeta la preferencia de movimiento reducido.
+- **Calificación y progreso.** Las cuatro rutas de Quiz admiten EXAM. Exigen rol estudiante, módulo accesible y Quiz completado. El servidor calcula la nota y las estrellas con las reglas compartidas y compara la nota con `SystemSettings.minPassingScore` (70 % por defecto). Un fallo guarda el intento, el tiempo y las mejores marcas. M1 sigue al 66 % hasta el primer aprobado.
+- **Primer aprobado.** Una transacción cierra el intento, registra `RewardGrant EXAM:M1` (+50 XP y +5 monedas), asigna la medalla, completa EXAM y M1 al 100 % y abre M2 «La balanza mágica» y su lección provisional. Su Quiz y su Prueba figuran como «Próximamente». Los cierres duplicados y los repasos, incluso fallidos, conservan los premios y el desbloqueo.
+- **Verificación local.** Pasaron lint, typecheck y build completo. Vitest pasó 20 pruebas de shared y 3 de web. Jest pasó 48 unitarias de API y 17 de integración HTTP/Prisma exclusivamente en `contikids_test`. Se verificaron el borde 69/70, un cambio del mínimo en BD, fallo y reintento, repaso tras aprobar y cierres simultáneos sobre el mismo intento y sobre dos distintos.
+- **Chrome a 360×740.** Sobre el build local, con respuestas HTTP simuladas, se verificaron la entrada desde la tarjeta, la clasificación, la pista, ambos resultados, el reintento, el regreso al mapa y la lección provisional de M2. También se probaron carga, vacío, error recuperable y repaso con movimiento reducido. El documento midió 360 px de ancho en las seis capturas, las categorías quedaron en una columna, el control más pequeño midió 56 px de alto y se registraron cero solicitudes externas.
+- **Pendiente.** Revisión y validación de 2.4 en producción. Siguen pendientes la 2.5 (Recompensas y Perfil) y la 2.6 (contenido completo, progreso demo y cierre de M1).
+
+## 2026-11-29 — Sub-fase 2.3 cerrada y verificada en producción (CU-05)
 
 - **Recorrido.** La tarjeta Quiz de M1 abre `/mapa/m1/quiz`. Se presenta una pregunta por pantalla, con el diagrama del seed y las opciones barajadas. El primer fallo muestra la pista de Waddles y conserva la pregunta. Al acertar o agotar el reintento, aparecen la explicación y el diagrama de resultado. Al terminar se muestran nota, estrellas de esfuerzo, monedas y XP y se puede volver a M1.
 - **API.** Las cuatro rutas bajo `/api/v1` son `GET /quizzes/:id`, `POST /quizzes/:id/attempts`, `POST /attempts/:id/answers` y `POST /attempts/:id/finish`. Exigen rol estudiante y acceso al módulo y al Quiz. Un intento ajeno devuelve 404. El GET entrega opciones ordenadas y reserva las soluciones para el feedback. El cliente puede reenviar la misma respuesta con `expectedTry` tras un corte de red sin consumir otro intento.
 - **Cierre.** El servidor usa `GAME_RULES` para la nota (1 / 0,5 / 0), estrellas, tiempo, monedas y XP. Una transacción guarda el intento, acumula tiempo y actualiza las mejores marcas. El primer cierre concede +30 XP y +1 moneda por pregunta acertada mediante `RewardGrant QUIZ:M1`. Incluso con cero aciertos, M1 llega al 66 % y EXAM queda abierto. Los repasos conservan los premios y el progreso posterior.
 - **Pruebas.** Pasaron lint, typecheck y build del monorepo, 20 pruebas de shared, 3 de web, 45 unitarias de API y 15 de integración HTTP/Prisma exclusivamente en `contikids_test`. Se probaron permisos, soluciones ocultas, los dos fallos, reenvío tras una pista, nota y estrellas, cierre incompleto, cierre doble y repasos concurrentes.
 - **Móvil.** Chrome headless a 360×740 sobre el build local y con respuestas HTTP simuladas. Se comprobó el recorrido desde la tarjeta, carga, vacío, error con reintento, pista, explicación, premios y regreso a M1 con la Prueba abierta. Las opciones ocupan una columna. El control más pequeño medido fue de 58 px de alto. El ancho del documento fue de 360 px en todos los estados y hubo cero solicitudes a dominios externos.
-- **Pendiente.** Revisión de Pedro y validación de la 2.3 en producción tras el despliegue. La sub-fase 2.4 (Prueba) queda pendiente de implementación.
+- **Producción.** Pedro validó el commit `f7080b5` en producción. El Quiz concede +30 XP, monedas por acierto y estrellas, lleva M1 al 66 % y desbloquea la Prueba.
 
 ## 2026-11-25 — Sub-fase 2.2 cerrada y verificada en producción (CU-04)
 

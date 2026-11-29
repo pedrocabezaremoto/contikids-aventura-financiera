@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import type { QuizDetail, ModuleDetail } from '@contikids/shared';
+import type { QuizDetail, ModuleDetail, ExamResult } from '@contikids/shared';
 import type { Prisma } from '@prisma/client';
 import { QUIZZES } from '../../prisma/seed-data';
 import { TokensService } from '../auth/tokens.service';
@@ -116,8 +116,8 @@ function request(path: string, method = 'GET', body?: unknown, auth = token) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
-async function start() {
-  const response = await request(`/quizzes/${quizId}/attempts`, 'POST');
+async function start(activityId = quizId) {
+  const response = await request(`/quizzes/${activityId}/attempts`, 'POST');
   expect(response.status).toBe(201);
   return ((await response.json()) as { id: number }).id;
 }
@@ -162,8 +162,14 @@ it('ordena preguntas y opciones del seed y exige rol, propiedad y acceso en las 
     expect(locked.status).toBe(403);
     expect(await locked.json()).toMatchObject({ code: 'CONTENT_LOCKED' });
   }
-  expect((await request(`/quizzes/${examId}`)).status).toBe(404);
-  expect((await request(`/quizzes/${examId}/attempts`, 'POST')).status).toBe(404);
+  for (const [path, method] of [
+    [`/quizzes/${examId}`, 'GET'],
+    [`/quizzes/${examId}/attempts`, 'POST'],
+  ]) {
+    const res = await request(path!, method);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'CONTENT_LOCKED' });
+  }
 });
 
 it('rechaza módulo cerrado, opciones ajenas y respuestas incompletas sin consumir el intento', async () => {
@@ -286,5 +292,176 @@ it('abre la Prueba con cero aciertos y conserva las mejores marcas y el avance e
   });
   expect(await db.submoduleProgress.findFirstOrThrow({ where: { type: 'EXAM' } })).toMatchObject({
     status: 'COMPLETED',
+  });
+});
+
+describe('Prueba final de M1', () => {
+  let questionId: number, nextId: number;
+  const solution = [0, 1, 0, 1];
+  const incorrect = [1, 1, 1, 1];
+  beforeEach(async () => {
+    const seed = QUIZZES.find((q) => q.type === 'EXAM')!.questions[0]!;
+    questionId = (
+      await db.question.create({
+        data: {
+          quizId: examId,
+          order: seed.order,
+          kind: seed.kind,
+          prompt: seed.prompt,
+          hint: seed.hint,
+          explanation: seed.explanation,
+          payload: seed.payload as Prisma.InputJsonValue,
+        },
+      })
+    ).id;
+    await db.systemSettings.create({ data: { id: 1 } });
+    await db.badge.create({
+      data: { moduleId, name: 'Maestro del Dinero', imagePath: '/badges/m1.webp' },
+    });
+    nextId = (
+      await db.learningModule.create({
+        data: {
+          order: 2,
+          code: 'M2',
+          title: 'La balanza mágica',
+          color: '#7ed957',
+          lessons: { create: { order: 1, title: 'Lección en preparación' } },
+        },
+      })
+    ).id;
+  });
+
+  async function completeQuiz() {
+    const quiz = await start();
+    for (const index of [0, 1]) expect((await answer(quiz, index, true)).status).toBe(200);
+    expect((await finish(quiz)).status).toBe(200);
+  }
+
+  function classify(id: number, items: number[], expectedTry = 1) {
+    return request(`/attempts/${id}/answers`, 'POST', {
+      questionId,
+      items,
+      expectedTry,
+      timeSeconds: 4,
+    });
+  }
+
+  it('guarda el fallo, permite reintentar y conserva M1, M2 y la medalla tras un repaso fallido', async () => {
+    expect((await request(`/quizzes/${examId}`)).status).toBe(403);
+    await completeQuiz();
+    const content = (await (await request(`/quizzes/${examId}`)).json()) as QuizDetail;
+    expect(content.questions[0]!.items).toHaveLength(4);
+    expect(content.questions[0]!.items![0]).toEqual({ text: 'Mesada semanal' });
+    const fail = await start(examId);
+    expect((await classify(fail, [1, 0])).status).toBe(400);
+    expect((await finish(fail)).status).toBe(409);
+    expect(await (await classify(fail, incorrect)).json()).toEqual({
+      correct: false,
+      tryNumber: 1,
+      questionDone: false,
+      hint: expect.any(String),
+    });
+    expect(await (await classify(fail, solution, 2)).json()).toMatchObject({
+      correctBuckets: solution,
+      questionDone: true,
+    });
+    const failed = { passed: false, score: 50, stars: 1, xpAwarded: 0, coinsAwarded: 0 };
+    expect(await (await finish(fail)).json()).toEqual(failed);
+    expect(await (await finish(fail)).json()).toEqual(failed);
+    expect(await db.attempt.findUniqueOrThrow({ where: { id: fail } })).toMatchObject({
+      score: 50,
+      passed: false,
+      finishedAt: expect.any(Date),
+    });
+    expect(await db.studentBadge.count()).toBe(0);
+    expect(await db.rewardGrant.count({ where: { key: 'EXAM:M1' } })).toBe(0);
+    expect(await db.moduleProgress.findFirstOrThrow({ where: { moduleId } })).toMatchObject({
+      percent: 66,
+    });
+    expect((await request('/modules/m2')).status).toBe(403);
+
+    // Con el umbral del docente en 50, la misma nota sí aprueba.
+    await db.systemSettings.update({ where: { id: 1 }, data: { minPassingScore: 50 } });
+    const retry = await start(examId);
+    await classify(retry, incorrect);
+    await classify(retry, solution, 2);
+    expect(await (await finish(retry)).json()).toMatchObject({
+      passed: true,
+      score: 50,
+      xpAwarded: 50,
+      coinsAwarded: 5,
+      badgeName: 'Maestro del Dinero',
+    });
+    const review = await start(examId);
+    await classify(review, incorrect);
+    await classify(review, incorrect, 2);
+    expect(await (await finish(review)).json()).toMatchObject({
+      passed: false,
+      score: 0,
+      xpAwarded: 0,
+      coinsAwarded: 0,
+    });
+    expect(await db.moduleProgress.findFirstOrThrow({ where: { moduleId } })).toMatchObject({
+      status: 'COMPLETED',
+      percent: 100,
+      bestScore: 50,
+    });
+    expect(
+      await db.submoduleProgress.findFirstOrThrow({ where: { moduleId, type: 'EXAM' } }),
+    ).toMatchObject({ status: 'COMPLETED', bestScore: 50, attempts: 3, timeSecs: 24 });
+    expect(await db.studentBadge.count()).toBe(1);
+    expect(await db.student.findUniqueOrThrow({ where: { id: studentId } })).toMatchObject({
+      xp: 100,
+      coins: 7,
+    });
+    expect((await request('/modules/m2')).status).toBe(200);
+  });
+
+  it('serializa clasificaciones y cierres concurrentes de dos intentos y concede un solo premio', async () => {
+    await completeQuiz();
+    const ids = await Promise.all([start(examId), start(examId)]);
+    for (const id of ids) {
+      for (const r of await Promise.all([classify(id, solution), classify(id, solution)])) {
+        expect(r.status).toBe(200);
+        expect(await r.json()).toMatchObject({ correct: true, tryNumber: 1 });
+      }
+    }
+    const closures = await Promise.all([finish(ids[0]), finish(ids[1]), finish(ids[0])]);
+    const results = await Promise.all(closures.map((r) => r.json() as Promise<ExamResult>));
+    for (const result of results)
+      expect(result).toMatchObject({
+        passed: true,
+        score: 100,
+        stars: 3,
+        badgeName: 'Maestro del Dinero',
+      });
+    expect(results.map((r) => r.xpAwarded).sort((a, b) => a - b)).toEqual([0, 0, 50]);
+    expect(results.map((r) => r.coinsAwarded).sort((a, b) => a - b)).toEqual([0, 0, 5]);
+    expect(await db.studentBadge.count()).toBe(1);
+    expect(await db.rewardGrant.count({ where: { key: 'EXAM:M1' } })).toBe(1);
+    expect(await db.attemptAnswer.count({ where: { questionId } })).toBe(2);
+    expect(await db.submoduleProgress.findFirstOrThrow({ where: { type: 'EXAM' } })).toMatchObject({
+      attempts: 2,
+      timeSecs: 8,
+      bestStars: 3,
+    });
+    expect(await db.moduleProgress.findFirstOrThrow({ where: { moduleId } })).toMatchObject({
+      percent: 100,
+      bestScore: 100,
+      status: 'COMPLETED',
+    });
+    expect(await db.moduleProgress.findFirstOrThrow({ where: { moduleId: nextId } })).toMatchObject(
+      { status: 'IN_PROGRESS', percent: 0 },
+    );
+    expect(
+      await db.submoduleProgress.findFirstOrThrow({ where: { moduleId: nextId, type: 'LESSON' } }),
+    ).toMatchObject({ status: 'IN_PROGRESS' });
+    const next = (await (await request('/modules/m2')).json()) as ModuleDetail;
+    expect(next.module).toMatchObject({ status: 'IN_PROGRESS', comingSoon: true });
+    expect(next.submodules).toMatchObject([
+      { type: 'LESSON', status: 'IN_PROGRESS', refId: expect.any(Number) },
+      { type: 'QUIZ', refId: null },
+      { type: 'EXAM', refId: null },
+    ]);
   });
 });

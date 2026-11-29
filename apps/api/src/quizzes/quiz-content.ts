@@ -82,6 +82,9 @@ export function feedback(
       ? {
           explanation: question.explanation,
           correctOptionId: question.options.find((o) => o.isCorrect)?.id,
+          ...(question.kind === 'classify' && {
+            correctBuckets: questionContent(question).items.map((item) => item.bucket),
+          }),
           result: questionContent(question).result,
         }
       : { hint: question.hint }),

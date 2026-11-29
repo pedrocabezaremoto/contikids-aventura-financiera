@@ -33,6 +33,8 @@ function SubmoduleCard({ sub, color, code }: { sub: MapSubmodule; color: string;
   const { title, blurb, icon: Icon } = INFO[sub.type];
   const locked = sub.status === 'LOCKED';
   const soon = sub.refId === null; // el contenido todavía no existe en la BD
+  const paths = { LESSON: 'leccion', QUIZ: 'quiz', EXAM: 'prueba' };
+  const playable = code === 'M1' || (code === 'M2' && sub.type === 'LESSON');
   const tone = locked ? LOCKED_COLOR : color;
   return (
     <li
@@ -48,9 +50,9 @@ function SubmoduleCard({ sub, color, code }: { sub: MapSubmodule; color: string;
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-display text-lg font-extrabold">
-          {sub.type !== 'EXAM' && code === 'M1' && !locked && !soon ? (
+          {playable && !locked && !soon ? (
             <Link
-              to={sub.type === 'QUIZ' ? '/mapa/m1/quiz' : '/mapa/m1/leccion'}
+              to={`/mapa/${code.toLowerCase()}/${paths[sub.type]}`}
               className="after:absolute after:inset-0 after:rounded-[var(--radius-card)]"
             >
               {title}

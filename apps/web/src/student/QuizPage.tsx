@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   GAME_RULES,
+  type ExamResult as ExamOutcome,
   type QuizDetail,
   type QuizFeedback,
   type QuizQuestion,
@@ -11,6 +12,8 @@ import {
 import { ErrorText, Waddles } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { mapKey, useModuleDetail } from '../lib/queries';
+import { ExamResult } from './ExamResult';
+import { ClassifyOptions } from './ClassifyOptions';
 import { Diagram } from './Diagram';
 import { CoinIcon, StarIcon, XpIcon } from './icons';
 import { QueryError } from './QueryState';
@@ -55,7 +58,10 @@ function Result({ result }: { result: QuizResult }) {
   );
 }
 
-type Submission = { optionId: number; expectedTry: number; timeSeconds: number };
+type Submission = ({ optionId: number } | { items: number[] }) & {
+  expectedTry: number;
+  timeSeconds: number;
+};
 
 function QuestionPanel({
   question,
@@ -76,6 +82,9 @@ function QuestionPanel({
 }) {
   const [options] = useState(() => shuffleOptions(question.options));
   const [selected, setSelected] = useState<number>();
+  const [picks, setPicks] = useState<(number | undefined)[]>(
+    () => question.items?.map(() => undefined) ?? [],
+  );
   const [feedback, setFeedback] = useState<QuizFeedback>();
   const started = useRef(Date.now());
   const answer = useMutation({
@@ -92,9 +101,17 @@ function QuestionPanel({
   const correctText = options.find((o) => o.id === feedback?.correctOptionId)?.text;
   function submit() {
     if (answer.isError && answer.variables) return answer.mutate(answer.variables);
-    if (selected !== undefined)
+    const choice =
+      question.kind === 'classify' &&
+      picks.length &&
+      picks.every((pick): pick is number => pick !== undefined)
+        ? { items: picks }
+        : selected !== undefined
+          ? { optionId: selected }
+          : undefined;
+    if (choice)
       answer.mutate({
-        optionId: selected,
+        ...choice,
         expectedTry: (feedback?.tryNumber ?? 0) + 1,
         timeSeconds: Math.max(0, Math.floor((Date.now() - started.current) / 1000)),
       });
@@ -106,7 +123,7 @@ function QuestionPanel({
           Pregunta {number} de {count}
         </p>
         <progress
-          aria-label="Preguntas del Quiz"
+          aria-label="Avance de preguntas"
           className="h-3 w-full accent-teal-shadow"
           value={number}
           max={count}
@@ -114,37 +131,51 @@ function QuestionPanel({
       </div>
       <h2 className="text-xl leading-tight">{question.prompt}</h2>
       {(feedback?.result ?? question.visual) && (
-        <Diagram text={(feedback?.result ?? question.visual)!} label="Diagrama del Quiz" />
+        <Diagram text={(feedback?.result ?? question.visual)!} label="Diagrama de la pregunta" />
       )}
-      {question.kind !== 'single_choice' || !options.length ? (
+      {!(question.kind === 'single_choice' && options.length) &&
+      !(question.kind === 'classify' && question.items?.length && question.buckets?.length) ? (
         <>
           <Waddles>Esta pregunta está en preparación.</Waddles>
           <ReturnLink />
         </>
       ) : (
         <>
-          <div role="group" aria-label="Opciones" className="grid grid-cols-1 gap-3">
-            {options.map((option, i) => {
-              const highlighted = done
-                ? option.id === feedback.correctOptionId
-                : option.id === selected;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={selected === option.id}
-                  disabled={done || answer.isPending || answer.isError}
-                  onClick={() => setSelected(option.id)}
-                  className={`card-game flex min-h-[56px] items-center gap-3 border-2 px-4 py-2 text-left ${highlighted ? 'border-teal-shadow bg-sky-b' : 'border-transparent'}`}
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sky-b font-display text-sm">
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                  {option.text}
-                </button>
-              );
-            })}
-          </div>
+          {question.kind === 'classify' ? (
+            <ClassifyOptions
+              items={question.items!}
+              buckets={question.buckets!}
+              picks={picks}
+              solution={feedback?.correctBuckets}
+              disabled={!!done || answer.isPending || answer.isError}
+              onPick={(index, bucket) =>
+                setPicks(picks.map((old, i) => (i === index ? bucket : old)))
+              }
+            />
+          ) : (
+            <div role="group" aria-label="Opciones" className="grid grid-cols-1 gap-3">
+              {options.map((option, i) => {
+                const highlighted = done
+                  ? option.id === feedback.correctOptionId
+                  : option.id === selected;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selected === option.id}
+                    disabled={done || answer.isPending || answer.isError}
+                    onClick={() => setSelected(option.id)}
+                    className={`card-game flex min-h-[56px] items-center gap-3 border-2 px-4 py-2 text-left ${highlighted ? 'border-teal-shadow bg-sky-b' : 'border-transparent'}`}
+                  >
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sky-b font-display text-sm">
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    {option.text}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {feedback && (
             <div key={feedback.tryNumber} className={feedback.correct ? 'animate-zoom-in' : ''}>
               <Waddles>
@@ -180,7 +211,10 @@ function QuestionPanel({
               type="button"
               className="btn-game disabled:opacity-60"
               onClick={submit}
-              disabled={answer.isPending || selected === undefined}
+              disabled={
+                answer.isPending ||
+                (question.kind === 'classify' ? picks.includes(undefined) : selected === undefined)
+              }
             >
               {answer.isPending
                 ? 'Comprobando…'
@@ -195,23 +229,37 @@ function QuestionPanel({
   );
 }
 
-function QuizPlayer({ quiz }: { quiz: QuizDetail }) {
+function QuizPlayer({ quiz, exam, color }: { quiz: QuizDetail; exam: boolean; color: string }) {
   const [index, setIndex] = useState(0);
   const attempt = useRef<number | null>(null);
   const cache = useQueryClient();
   const finish = useMutation({
-    mutationFn: () => api<QuizResult>(`/attempts/${attempt.current}/finish`, { method: 'POST' }),
+    mutationFn: () =>
+      api<QuizResult | ExamOutcome>(`/attempts/${attempt.current}/finish`, { method: 'POST' }),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: mapKey });
       void cache.invalidateQueries({ queryKey: ['modules'] });
     },
   });
+  if (finish.data && 'passed' in finish.data)
+    return (
+      <ExamResult
+        result={finish.data}
+        color={color}
+        onRetry={() => {
+          attempt.current = null;
+          setIndex(0);
+          finish.reset();
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   if (finish.data) return <Result result={finish.data} />;
   const question = quiz.questions[index];
   if (!question)
     return (
       <>
-        <Waddles>Este Quiz todavía no tiene preguntas.</Waddles>
+        <Waddles>{exam ? 'Esta Prueba' : 'Este Quiz'} todavía no tiene preguntas.</Waddles>
         <ReturnLink />
       </>
     );
@@ -248,9 +296,10 @@ function QuizPlayer({ quiz }: { quiz: QuizDetail }) {
   );
 }
 
-export function QuizPage() {
+export function QuizPage({ type = 'QUIZ' }: { type?: 'QUIZ' | 'EXAM' }) {
+  const exam = type === 'EXAM';
   const detail = useModuleDetail('m1');
-  const sub = detail.data?.submodules.find((s) => s.type === 'QUIZ');
+  const sub = detail.data?.submodules.find((s) => s.type === type);
   const id = sub?.refId;
   const locked = sub?.status === 'LOCKED';
   const quiz = useQuery({
@@ -261,7 +310,11 @@ export function QuizPage() {
   if (locked || (quiz.error instanceof ApiError && quiz.error.status === 403))
     return (
       <>
-        <Waddles>Completa la lección de M1 para abrir el Quiz.</Waddles>
+        <Waddles>
+          {exam
+            ? 'Completa el Quiz de M1 para abrir la Prueba.'
+            : 'Completa la lección de M1 para abrir el Quiz.'}
+        </Waddles>
         <ReturnLink />
       </>
     );
@@ -275,15 +328,17 @@ export function QuizPage() {
   if (detail.isSuccess && id == null)
     return (
       <>
-        <Waddles>El Quiz de M1 está en preparación.</Waddles>
+        <Waddles>{exam ? 'La Prueba' : 'El Quiz'} de M1 está en preparación.</Waddles>
         <ReturnLink />
       </>
     );
-  if (!quiz.data)
+  if (!quiz.data || !detail.data)
     return (
       <p role="status" className="py-8 text-center">
-        Cargando el Quiz…
+        Cargando {exam ? 'la Prueba' : 'el Quiz'}…
       </p>
     );
-  return <QuizPlayer key={quiz.data.id} quiz={quiz.data} />;
+  return (
+    <QuizPlayer key={quiz.data.id} quiz={quiz.data} exam={exam} color={detail.data.module.color} />
+  );
 }

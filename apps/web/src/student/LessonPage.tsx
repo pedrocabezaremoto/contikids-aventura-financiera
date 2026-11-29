@@ -10,10 +10,10 @@ import { Diagram } from './Diagram';
 import { lessonSteps } from './lesson-steps';
 import { QueryError } from './QueryState';
 
-function ReturnLink() {
+function ReturnLink({ code = 'm1' }: { code?: string }) {
   return (
-    <Link to="/mapa/m1" className="btn-game btn-game--blue min-h-[56px] self-center">
-      Volver a M1
+    <Link to={`/mapa/${code}`} className="btn-game btn-game--blue min-h-[56px] self-center">
+      Volver a {code.toUpperCase()}
     </Link>
   );
 }
@@ -130,8 +130,8 @@ function LessonReader({ lesson }: { lesson: LessonDetail }) {
   );
 }
 
-export function LessonPage() {
-  const module = useModuleDetail('m1');
+export function LessonPage({ code = 'm1' }: { code?: 'm1' | 'm2' }) {
+  const module = useModuleDetail(code);
   const id = module.data?.submodules.find((s) => s.type === 'LESSON')?.refId;
   const lesson = useQuery({
     queryKey: ['lessons', id],
@@ -142,14 +142,14 @@ export function LessonPage() {
     return (
       <>
         <QueryError onRetry={() => void (module.isError ? module.refetch() : lesson.refetch())} />
-        <ReturnLink />
+        <ReturnLink code={code} />
       </>
     );
   if (module.isSuccess && id == null)
     return (
       <>
-        <Waddles>La lección de M1 está en preparación.</Waddles>
-        <ReturnLink />
+        <Waddles>La lección de {code.toUpperCase()} está en preparación.</Waddles>
+        <ReturnLink code={code} />
       </>
     );
   if (!lesson.data)
@@ -157,6 +157,14 @@ export function LessonPage() {
       <p role="status" className="py-8 text-center">
         Cargando la lección…
       </p>
+    );
+  if (code === 'm2')
+    return (
+      <>
+        <h1 className="text-2xl">{lesson.data.title}</h1>
+        <Waddles>{lesson.data.blocks.map((block) => block.text).join(' ')}</Waddles>
+        <ReturnLink code={code} />
+      </>
     );
   return <LessonReader key={lesson.data.id} lesson={lesson.data} />;
 }
