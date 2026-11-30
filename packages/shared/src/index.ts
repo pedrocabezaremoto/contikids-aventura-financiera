@@ -12,3 +12,4 @@ export { parseDiagram, type DiagramToken } from './diagram';
 export type { LessonBlock, LessonDetail, LessonCompletion } from './lesson-types';
 export type { QuizDetail, QuizQuestion, QuizFeedback, QuizResult, ExamResult } from './quiz-types';
 export type { CatalogBadge, ProfileData, RewardsData } from './student-summary';
+export { scoreCompletedQuiz } from './quiz-score';

@@ -1,5 +1,5 @@
 export type DiagramToken =
-  | { kind: 'arrow' | 'pig' }
+  | { kind: 'arrow' | 'exchange' | 'pig' }
   | { kind: 'coin'; amount?: string }
   | { kind: 'label'; color: 'green' | 'red' | 'blue'; text: string }
   | { kind: 'emoji' | 'text'; text: string };
@@ -13,6 +13,7 @@ export function parseDiagram(text: string): DiagramToken[] {
   for (let i = 0; i < words.length; i++) {
     const word = words[i]!;
     if (word === '>') tokens.push({ kind: 'arrow' });
+    else if (word === '⇄') tokens.push({ kind: 'exchange' });
     else if (word === 'PIG') tokens.push({ kind: 'pig' });
     else if (word === 'COIN') tokens.push({ kind: 'coin' });
     else if (/^\d+$/.test(word) && words[i + 1] === 'COIN') {

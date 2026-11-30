@@ -3,6 +3,58 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
+## 2026-11-30 — Sub-fase 2.6 y Fase 2 cerradas en local
+
+M1 «Mi alcancía» se puede recorrer desde el 0 % hasta obtener «Maestro del Dinero» y abrir M2. El siguiente paso es la **Fase 3 — Simulador contable** (Diario, Mayor y Balance por escenario). El cierre corresponde al build local. La publicación queda pendiente de Pedro.
+
+### Contenido y sección DEMO-5A
+
+La lección «El mundo del dinero» contiene siete pasos con trueque, dinero y bolívares, ingreso, gasto, ahorro, necesidad frente a deseo y consejo de Waddles. El Quiz tiene cinco preguntas de opción única. La Prueba contiene dos clasificaciones y cuatro preguntas de opción única. Los diagramas usan Twemoji local y el seed marca el contenido provisional para revisión del equipo.
+
+| Perfil ficticio al inicializar | M1 | XP | Monedas Waddles | Estrellas Quiz / Prueba | Medallas |
+|---|---:|---:|---:|---|---:|
+| Andrés M. | 0 % | 0 | 0 | — / — | 0 |
+| Luisa P. | 33 % | 20 | 0 | — / — | 0 |
+| Diego R. | 66 % | 50 | 4 | 1 / — | 0 |
+| Paola V. | 66 % | 50 | 5 | 2 / 1 | 0 |
+| Gabriel L. | 100 % | 100 | 10 | 2 / 2 | 1 |
+| Camila S. | 100 % | 100 | 10 | 3 / 3 | 1 |
+
+Estos valores corresponden a una sección nueva con el umbral habitual del 70 %. Paola puede reintentar la Prueba. Los perfiles completados tienen abierta la lección de M2. Los intentos incluyen las respuestas y sus tiempos. El saldo de cada perfil inicializado coincide con la suma de sus premios en `RewardGrant`.
+
+El seed conserva los PIN y el historial al repetirse. Si Andrés ya jugó, reserva otro perfil disponible para empezar desde cero. Reconoce los saldos ficticios del seed anterior en cuentas sin actividad. El reinicio explícito con `SEED_RESET_DEMO_PROGRESS=1` reconstruye el progreso de M1 de los seis perfiles demo que pertenecen a `DEMO-5A`. La rotación de PIN tiene su propia opción. El despliegue automático omite el seed en bases pobladas, por lo que al publicar esta versión habrá que aplicar el seed ordinario una vez.
+
+### Verificación del cierre
+
+- Pasaron `pnpm lint`, `pnpm typecheck`, el build del monorepo y la compilación del seed usado por Docker.
+- Pasaron 24 unitarias de shared, 3 de web, 52 de API y 23 de integración sobre `contikids_test`. Los casos del seed comprueban la repetición con un PIN modificado y un intento abierto, el aislamiento del reinicio y la conservación de preguntas retiradas con respuestas.
+- Chrome completó el recorrido con el build de producción, la API local y PostgreSQL en un esquema temporal de `contikids_test`, tanto a 1366×768 como a 360×740. En cada recorrido obtuvo 100 XP, 10 monedas, tres premios y una medalla antes de salir a la bienvenida.
+- Se midieron ambas dimensiones de las áreas táctiles y el ancho del documento durante el recorrido. Mínimo de 54 px, cero desbordamientos horizontales y cero solicitudes a otros orígenes. JavaScript cargado de 121 415 bytes con gzip. Se guardaron 11 capturas por tamaño en la caché local, fuera del índice Git.
+- A 360×740 se verificaron también carga, vacío o contenido ausente, y error con reintento en Mapa, detalle de M1, Lección, Quiz, Prueba, Recompensas y Perfil mediante respuestas controladas del navegador.
+- La comprobación HTTPS de las rutas raíz devolvió 200 para www y Fresh y el 404 documentado para la API de Fresh. La URL asumida para Inmoya (`inmoya.pedroservicios.xyz/`) devolvió 404. El registro histórico indica 200 para «inmoya» sin identificar su URL exacta.
+
+## 2026-11-29 — Pedro validó la 2.5 en producción. La próxima sesión empieza con la 2.6
+
+La Sub-fase 2.5 queda cerrada en producción con el commit `43126e2`. Pedro comprobó ambas pantallas con una cuenta demo de `DEMO-5A`.
+
+- **Recompensas** mostró 7 monedas Waddles, 100 XP y «Maestro del Dinero» con fecha del 28 de noviembre. Las otras cuatro medallas indicaban cómo ganarlas. También se veían las estrellas y el historial de premios.
+- **Perfil** mostró el grado y la sección correctos. M1 figuraba al 100 %, con la Lección completada y 3 de 3 estrellas tanto en el Quiz como en la Prueba. M2 estaba abierto, M3–M5 seguían bloqueados y el botón **Salir** funcionó.
+
+### Próxima sesión — Cierre integral de M1 y datos demo (2.6)
+
+El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-completo-de-punta-a-punta--demo). Para preparar el cambio, revisar también el contexto v1.3, el esquema Prisma y el seed actual.
+
+1. **Completar M1.** Incorporar trueque y necesidad frente a deseo en la lección. Dejar el Quiz con 5 preguntas y la Prueba con 6. Marcar el contenido provisional para que el equipo de Contenido pueda revisarlo.
+2. **Preparar la demo.** Dar a los seis alumnos ficticios de `DEMO-5A` distintos puntos de partida, incluido uno sin progreso para la demostración. Las medallas, los premios registrados, las monedas y los XP deben coincidir. Repetir el seed debe conservar el avance. El reinicio explícito mediante `SEED_RESET_DEMO_PROGRESS=1` debe afectar solo a esa sección.
+3. **Probar el recorrido completo.** Empezar con el alumno sin progreso y recorrer Mapa → M1 → Lección → Quiz → Prueba → Recompensas → Perfil → Salir. Comprobarlo en escritorio y a 360×740, con capturas, sin scroll horizontal ni solicitudes a CDN. Revisar carga, vacío y error, y comprobar que el JavaScript inicial pesa menos de 200 KB con gzip.
+4. **Documentar el cierre.** Ejecutar lint, typecheck, pruebas de shared, web y API, y el build completo. Las pruebas con base de datos deben usar exclusivamente `contikids_test`. Registrar los resultados y revisar los archivos que entrarían en Git. Dejar los cambios para revisión de Pedro antes del commit y el push.
+
+### Entregas pendientes para las fases posteriores
+
+- **Contenido.** Quedan por entregar las actividades definitivas de M2–M5 y el arte de las cinco medallas. Para la Fase 3 falta confirmar los montos en bolívares de las seis operaciones de «Mi puesto de limonada» e incorporar la referencia visual `libro_diario_propuesta.html` antes de implementar el Diario.
+- **Fase 4.** El panel docente reunirá cuatro indicadores, gestión de alumnos y restablecimiento de PIN, progreso e intentos del Diario, tiempo activo mediante un registro cada 30 segundos y reportes Excel/PDF.
+- **Fase 5.** Probar en un Android real a 360×740 y preparar la presentación en una laptop sin internet con las imágenes de Docker, junto con la PWA, el sonido opcional y el modo oscuro.
+
 ## 2026-11-29 — Sub-fase 2.5 implementada y verificada en local
 
 - **Recompensas.** `GET /api/v1/me/rewards` exige rol `STUDENT` y toma el alumno de la sesión. Devuelve monedas Waddles y XP de su saldo, el catálogo completo con la fecha de obtención de cada medalla ganada, las mejores estrellas de Quiz y Prueba por módulo y sus diez premios más recientes. La vitrina muestra cómo ganar las pendientes y usa el rombo SVG local mientras llega el arte definitivo.
@@ -226,7 +278,7 @@
 - [ ] Desarrollo y producción comparten la misma BD (`contikids-postgres`). Si la demo necesita datos limpios, separar.
 
 **Equipo de Contenido:**
-- [ ] Lecciones de M2–M5; en M1, trueque y necesidad vs deseo.
+- [ ] Lecciones de M2–M5 y revisión del contenido provisional de M1.
 - [ ] Montos finales del escenario de la limonada.
 - [ ] Arte de las medallas (`/badges/m1..m5.webp`).
 
@@ -254,7 +306,7 @@ Nada de Contikids escucha en `0.0.0.0`. Ojo: `pnpm dev:api` y la api de producci
 - [x] **Fase 0 — Base** (2026-11-18, aprobada).
 - [x] **Fase 0.5 — Despliegue** (2026-11-18): en vivo, con auto-deploy por webhook probado.
 - [x] **Fase 1 — Acceso** (2026-11-18): en vivo y probada.
-- [ ] Fase 2 — Estudiante (mapa, lección, quiz, prueba, monedas/XP/medallas, M1 completo). **Planificada y aprobada** (2026-11-20): `docs/FASE2_PLAN.md`, sub-fases 2.1–2.6 (el tiempo de juego pasó a la Fase 4).
+- [x] **Fase 2 — Estudiante** (2026-11-30). Cierre local de las sub-fases 2.1–2.6 con M1 completo y DEMO-5A verificada.
 - [ ] Fase 3 — Simulador contable (Diario, Mayor, Balance por escenario).
 - [ ] Fase 4 — Docente (KPIs, CRUD alumnos, progreso, tiempos, reportes).
 - [ ] Fase 5 — Pulido (PWA offline, sonidos, modo oscuro, pruebas 360px).

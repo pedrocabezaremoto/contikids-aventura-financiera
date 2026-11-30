@@ -7,6 +7,7 @@
  * - Los PIN de demo se generan al crear cada alumno y se imprimen SOLO en consola.
  *   Con SEED_RESET_DEMO_PINS=1 se regeneran.
  */
+import { canInitialize, seedDemoProgress } from './seed-demo-progress';
 import { randomInt } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
@@ -70,6 +71,9 @@ async function seedLessons(moduleIds: Record<ModuleCode, number>) {
         create: { lessonId: lesson.id, order, kind: b.kind, text: b.text },
       });
     }
+    await prisma.contentBlock.deleteMany({
+      where: { lessonId: lesson.id, order: { gt: l.blocks.length } },
+    });
   }
 }
 
@@ -111,6 +115,20 @@ async function seedQuizzes(moduleIds: Record<ModuleCode, number>) {
         where: { questionId: question.id, order: { gt: options.length } },
       });
     }
+    // Una pregunta retirada puede formar parte de un intento ya registrado.
+    const obsolete = { quizId: quiz.id, order: { notIn: q.questions.map((item) => item.order) } };
+    await prisma.$transaction(async (tx) => {
+      const unused = await tx.question.findMany({
+        where: { ...obsolete, answers: { none: {} } },
+        select: { id: true },
+      });
+      const ids = unused.map((question) => question.id);
+      await tx.answerOption.deleteMany({ where: { questionId: { in: ids } } });
+      await tx.question.deleteMany({ where: { id: { in: ids }, answers: { none: {} } } });
+      const kept = await tx.question.count({ where: obsolete });
+      if (kept)
+        console.warn(`Se conservan ${kept} preguntas retiradas con historial en ${q.title}.`);
+    });
   }
 }
 
@@ -152,7 +170,7 @@ async function seedLemonadeScenario(moduleIds: Record<ModuleCode, number>) {
   }
 }
 
-async function seedDemo() {
+async function seedDemo(moduleIds: Record<ModuleCode, number>) {
   const email = process.env.SEED_TEACHER_EMAIL ?? 'docente@contikids.test';
   const password = process.env.SEED_TEACHER_PASSWORD;
   if (!password) throw new Error('Falta SEED_TEACHER_PASSWORD en .env');
@@ -178,29 +196,57 @@ async function seedDemo() {
     create: { ...DEMO_SECTION, teacherId: teacher.id },
   });
 
+  const reset = process.env.SEED_RESET_DEMO_PROGRESS === '1';
+  const roster = await prisma.student.findMany({
+    where: { username: { in: DEMO_STUDENTS.map((s) => s.username) } },
+    include: { _count: true },
+  });
+  // Andrés pudo jugar en 2.5. Reservar en ese caso otro perfil disponible para el recorrido desde cero.
+  const starter = [...DEMO_STUDENTS]
+    // Preferir otro perfil de Prueba para conservar el ejemplo con solo la Lección.
+    .sort((a, b) => Number(a.lesson) - Number(b.lesson) || Number(!!b.exam) - Number(!!a.exam))
+    .find((s) => {
+      const existing = roster.find((student) => student.username === s.username);
+      return (
+        !existing || (existing.sectionId === section.id && (reset || canInitialize(existing, s)))
+      );
+    });
   console.log(`  Sección ${section.code} — PIN de los alumnos demo (solo se muestran aquí):`);
   for (const s of DEMO_STUDENTS) {
-    const existing = await prisma.student.findUnique({ where: { username: s.username } });
-    const base = {
-      fullName: s.fullName,
-      age: s.age,
-      avatarColor: s.avatarColor,
-      sectionId: section.id,
-    };
-
-    if (!existing || resetPins) {
-      const pin = newPin();
-      const pinHash = await argon2.hash(pin);
-      await prisma.student.upsert({
-        where: { username: s.username },
-        update: { ...base, pinHash, failedPinCount: 0, lockedUntil: null },
-        create: { ...base, username: s.username, pinHash, coins: s.coins, xp: s.xp },
-      });
-      console.log(`    ${s.username.padEnd(10)} PIN ${pin}${existing ? ' (regenerado)' : ''}`);
-    } else {
-      await prisma.student.update({ where: { username: s.username }, data: base });
-      console.log(`    ${s.username.padEnd(10)} ya existía (PIN sin cambios)`);
-    }
+    const message = await prisma.$transaction(async (tx) => {
+      // Serializa incluso la creación inicial, cuando todavía no hay fila para bloquear.
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${s.username}))`;
+      await tx.$queryRaw`SELECT id FROM "Student" WHERE username = ${s.username} FOR UPDATE`;
+      const existing = await tx.student.findUnique({ where: { username: s.username } });
+      if (existing && existing.sectionId !== section.id) {
+        return `${s.username}: pertenece a otra sección; se conserva`;
+      }
+      const pin = !existing || resetPins ? newPin() : undefined;
+      const base = {
+        fullName: s.fullName,
+        age: s.age,
+        avatarColor: s.avatarColor,
+        sectionId: section.id,
+      };
+      const pinHash = pin ? await argon2.hash(pin) : undefined;
+      const student = existing
+        ? await tx.student.update({
+            where: { id: existing.id },
+            data: { ...base, ...(pinHash && { pinHash, failedPinCount: 0, lockedUntil: null }) },
+          })
+        : await tx.student.create({ data: { ...base, username: s.username, pinHash: pinHash! } });
+      await seedDemoProgress(
+        tx,
+        student.id,
+        s.username === starter?.username ? { ...s, lesson: false } : s,
+        moduleIds,
+        reset,
+      );
+      return pin
+        ? `${s.username.padEnd(10)} PIN ${pin}`
+        : `${s.username.padEnd(10)} ya existía (PIN sin cambios)`;
+    });
+    console.log('    ' + message);
   }
 }
 
@@ -212,7 +258,7 @@ async function main() {
   await seedQuizzes(moduleIds);
   await seedAccounts();
   await seedLemonadeScenario(moduleIds);
-  await seedDemo();
+  await seedDemo(moduleIds);
 
   const counts = {
     módulos: await prisma.learningModule.count(),

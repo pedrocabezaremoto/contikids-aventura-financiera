@@ -55,9 +55,19 @@ export const LESSONS: LessonSeed[] = [
   {
     module: 'M1',
     order: 1,
-    title: 'Ingreso, gasto y ahorro',
-    // TODO contenido (equipo de Contenido): agregar trueque, qué es el dinero y necesidad vs deseo (§6).
+    // PROVISIONAL — Contenido: lección de M1 para revisión del equipo.
+    title: 'El mundo del dinero',
     blocks: [
+      { kind: 'diagram', text: '🐔 ⇄ 🌽 @bTRUEQUE' },
+      {
+        kind: 'text',
+        text: 'Puedes cambiar una gallina por un saco de maíz si a las dos personas les sirve el cambio. Intercambiar cosas sin usar dinero se llama TRUEQUE.',
+      },
+      { kind: 'diagram', text: '🐔 > COIN > 🌽 @gDINERO' },
+      {
+        kind: 'text',
+        text: '¿Y si la persona que tiene maíz no necesita una gallina? Con el DINERO puedes vender tu gallina y usar lo que recibiste para comprar maíz. En Venezuela usamos el bolívar (Bs.).',
+      },
       { kind: 'diagram', text: '🎁 > COIN COIN COIN > PIG @gINGRESO' },
       {
         kind: 'text',
@@ -72,6 +82,11 @@ export const LESSONS: LessonSeed[] = [
       {
         kind: 'text',
         text: 'Lo que no gastas es tu AHORRO. Es como una semillita: con paciencia, ¡crece! Ejemplo: de Bs. 50 gastas Bs. 20 y ahorras Bs. 30.',
+      },
+      { kind: 'diagram', text: '🍞 📚 @gNECESIDAD 🎮 🍭 @bDESEO' },
+      {
+        kind: 'text',
+        text: 'La comida y los útiles de clase son NECESIDADES: te hacen falta para vivir o estudiar. Un videojuego o una golosina son DESEOS: te gustaría tenerlos y pueden esperar. ¡Atiende primero tus necesidades!',
       },
       {
         kind: 'waddles_tip',
@@ -126,6 +141,28 @@ export interface QuizSeed {
   questions: QuestionSeed[];
 }
 
+function choice(
+  order: number,
+  prompt: string,
+  correct: string,
+  others: [string, string],
+  hint: string,
+  explanation: string,
+): QuestionSeed {
+  return {
+    order,
+    kind: 'single_choice',
+    prompt,
+    hint,
+    explanation,
+    options: [
+      { text: correct, isCorrect: true },
+      ...others.map((text) => ({ text, isCorrect: false })),
+    ],
+  };
+}
+
+// PROVISIONAL — Contenido: Quiz y Prueba de M1 para revisión del equipo.
 export const QUIZZES: QuizSeed[] = [
   {
     module: 'M1',
@@ -163,6 +200,30 @@ export const QUIZZES: QuizSeed[] = [
           { text: 'Ahorro', isCorrect: false },
         ],
       },
+      choice(
+        3,
+        'Cambias tu trompo por las metras de tu amigo, sin usar dinero. ¿Cómo se llama eso?',
+        'Trueque',
+        ['Ahorro', 'Gasto'],
+        '¿Usaron dinero o cambiaron una cosa por otra?',
+        'Los dos intercambiaron juguetes directamente. ¡Hicieron un trueque!',
+      ),
+      choice(
+        4,
+        'Recibes Bs. 50 de mesada y gastas Bs. 20. ¿Cuánto ahorras?',
+        'Bs. 30',
+        ['Bs. 70', 'Bs. 20'],
+        'A lo que recibiste quítale lo que gastaste.',
+        'De los Bs. 50 de tu mesada guardaste Bs. 30, porque 50 − 20 = 30.',
+      ),
+      choice(
+        5,
+        '¿Cuál de estas cosas es una necesidad?',
+        'Los útiles del colegio',
+        ['Un videojuego nuevo', 'Una golosina'],
+        '¿Qué te hace falta para estudiar?',
+        'Con tus útiles puedes trabajar en clase. El videojuego y la golosina son deseos que pueden esperar.',
+      ),
     ],
   },
   {
@@ -188,6 +249,56 @@ export const QUIZZES: QuizSeed[] = [
           ],
         },
       },
+      {
+        order: 2,
+        kind: 'classify',
+        prompt: '¿Qué te hace falta y qué te gustaría tener? Clasifica cada ejemplo.',
+        hint: 'Piensa en lo que necesitas para comer o estudiar hoy.',
+        explanation:
+          'El almuerzo te alimenta y el cuaderno te sirve en clase. El juguete y la golosina son deseos que puedes guardar para después.',
+        payload: {
+          example: '🍞 @gNECESIDAD 🎮 @bDESEO',
+          buckets: ['Necesidad', 'Deseo'],
+          items: [
+            { text: 'Comida del almuerzo', bucket: 0 },
+            { text: 'Un juguete de moda', bucket: 1 },
+            { text: 'Un cuaderno para clase', bucket: 0 },
+            { text: 'Una golosina', bucket: 1 },
+          ],
+        },
+      },
+      choice(
+        3,
+        '¿Por qué la gente dejó de usar solo el trueque?',
+        'Porque no siempre el otro quería lo que tú tenías',
+        ['Porque las gallinas eran muy caras', 'Porque estaba prohibido'],
+        '¿Podrías cambiar tu gallina por maíz si nadie quisiera una gallina?',
+        'Para hacer trueque, ambas personas deben querer lo que la otra ofrece. El dinero facilita el intercambio.',
+      ),
+      choice(
+        4,
+        'Tu tío te paga Bs. 20 por ayudarlo a lavar el carro. ¿Qué es?',
+        'Ingreso',
+        ['Gasto', 'Deuda'],
+        '¿Recibes dinero o estás pagando?',
+        'Recibes Bs. 20 por tu ayuda. El dinero que entra es un ingreso.',
+      ),
+      choice(
+        5,
+        'Tienes Bs. 120 y compras un cuaderno de Bs. 50. ¿Cuánto te queda?',
+        'Bs. 70',
+        ['Bs. 170', 'Bs. 60'],
+        'Resta el precio del cuaderno a lo que tenías.',
+        'Después de pagar te quedan 120 − 50 = 70 bolívares.',
+      ),
+      choice(
+        6,
+        'Quieres una pelota de Bs. 100 y tienes Bs. 40. ¿Qué te aconseja Waddles?',
+        'Ahorrar un poquito cada semana hasta llegar',
+        ['Gastar los Bs. 40 en golosinas', 'Pedir prestado sin decirle a nadie'],
+        '¿Qué puedes hacer para acercarte a tu meta cada semana?',
+        'Te faltan Bs. 60. Si guardas un poco cada semana, podrás comprar la pelota con tu ahorro.',
+      ),
     ],
   },
 ];
@@ -320,25 +431,73 @@ export const LEMONADE_SCENARIO = {
 // ---------- Demo FICTICIA (sin apellidos completos, §12) ----------
 export const DEMO_SECTION = { code: 'DEMO-5A', grade: '5to', schoolTerm: '2026-2027' };
 
+// Los saldos antiguos identifican cuentas del seed v1.2 todavía sin actividad.
 export const DEMO_STUDENTS = [
-  { fullName: 'Luisa P.', username: 'luisa_p', age: 9, avatarColor: '#2e9ca3', coins: 12, xp: 120 },
-  { fullName: 'Diego R.', username: 'diego_r', age: 10, avatarColor: '#ff5757', coins: 4, xp: 50 },
+  {
+    fullName: 'Luisa P.',
+    username: 'luisa_p',
+    age: 9,
+    avatarColor: '#2e9ca3',
+    legacy: [12, 120],
+    lesson: true,
+  },
+  {
+    fullName: 'Diego R.',
+    username: 'diego_r',
+    age: 10,
+    avatarColor: '#ff5757',
+    legacy: [4, 50],
+    lesson: true,
+    quiz: [1, 2, 0, 1, 1],
+  },
   {
     fullName: 'Camila S.',
     username: 'camila_s',
     age: 11,
     avatarColor: '#812ea3',
-    coins: 25,
-    xp: 300,
+    legacy: [25, 300],
+    lesson: true,
+    quiz: [1, 1, 1, 1, 1],
+    exam: [1, 1, 1, 1, 1, 1],
   },
-  { fullName: 'Andrés M.', username: 'andres_m', age: 10, avatarColor: '#3e6aa8', coins: 0, xp: 0 },
-  { fullName: 'Paola V.', username: 'paola_v', age: 9, avatarColor: '#7ed957', coins: 8, xp: 80 },
+  {
+    fullName: 'Andrés M.',
+    username: 'andres_m',
+    age: 10,
+    avatarColor: '#3e6aa8',
+    legacy: [0, 0],
+    lesson: false,
+  },
+  {
+    fullName: 'Paola V.',
+    username: 'paola_v',
+    age: 9,
+    avatarColor: '#7ed957',
+    legacy: [8, 80],
+    lesson: true,
+    quiz: [1, 1, 1, 2, 1],
+    exam: [0, 0, 2, 1, 1, 1],
+  },
   {
     fullName: 'Gabriel L.',
     username: 'gabriel_l',
     age: 11,
     avatarColor: '#d58a24',
-    coins: 18,
-    xp: 200,
+    legacy: [18, 200],
+    lesson: true,
+    quiz: [1, 1, 2, 1, 1],
+    exam: [2, 1, 1, 1, 1, 1],
   },
-];
+] satisfies DemoStudent[];
+
+export interface DemoStudent {
+  fullName: string;
+  username: string;
+  age: number;
+  avatarColor: string;
+  legacy: [coins: number, xp: number];
+  lesson: boolean;
+  // Intento en que acierta cada pregunta (0 = agota los intentos).
+  quiz?: number[];
+  exam?: number[];
+}

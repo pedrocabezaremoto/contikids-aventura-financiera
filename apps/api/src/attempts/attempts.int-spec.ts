@@ -230,40 +230,41 @@ it('devuelve pista, admite el reenvío de red, explica el segundo fallo y cierra
     explanation: QUIZZES[0]!.questions[1]!.explanation,
   });
   expect((await answer(id, 1, true)).status).toBe(409);
+  for (let i = 2; i < questions.length; i++) expect((await answer(id, i, true)).status).toBe(200);
   const responses = await Promise.all([finish(id), finish(id)]);
   expect(responses.map((r) => r.status)).toEqual([200, 200]);
   expect(await Promise.all(responses.map((r) => r.json()))).toEqual(
     expect.arrayContaining([
-      { score: 25, stars: 1, coinsAwarded: 1, xpAwarded: 30 },
-      { score: 25, stars: 1, coinsAwarded: 0, xpAwarded: 0 },
+      { score: 70, stars: 1, coinsAwarded: 4, xpAwarded: 30 },
+      { score: 70, stars: 1, coinsAwarded: 0, xpAwarded: 0 },
     ]),
   );
   expect((await answer(id, 0, true, 2)).status).toBe(409);
-  expect(await db.attemptAnswer.count()).toBe(4);
+  expect(await db.attemptAnswer.count()).toBe(7);
   expect(await db.attempt.findUniqueOrThrow({ where: { id } })).toMatchObject({
     finishedAt: expect.any(Date),
-    score: 25,
+    score: 70,
     stars: 1,
   });
   expect(await db.submoduleProgress.findFirstOrThrow({ where: { type: 'QUIZ' } })).toMatchObject({
     status: 'COMPLETED',
     attempts: 1,
-    bestScore: 25,
+    bestScore: 70,
     bestStars: 1,
-    timeSecs: 2400,
+    timeSecs: 4200,
   });
   expect(await db.submoduleProgress.findFirstOrThrow({ where: { type: 'EXAM' } })).toMatchObject({
     status: 'IN_PROGRESS',
   });
   expect(await db.moduleProgress.findFirstOrThrow()).toMatchObject({ percent: 66 });
-  expect(await db.student.findFirstOrThrow()).toMatchObject({ xp: 50, coins: 1 });
-  expect(await db.rewardGrant.findMany()).toMatchObject([{ key: 'QUIZ:M1', xp: 30, coins: 1 }]);
+  expect(await db.student.findFirstOrThrow()).toMatchObject({ xp: 50, coins: 4 });
+  expect(await db.rewardGrant.findMany()).toMatchObject([{ key: 'QUIZ:M1', xp: 30, coins: 4 }]);
 });
 
 it('abre la Prueba con cero aciertos y conserva las mejores marcas y el avance en repasos concurrentes', async () => {
   async function play(right: boolean) {
     const id = await start();
-    for (const index of [0, 1]) {
+    for (const index of questions.keys()) {
       if (!right) await answer(id, index, false);
       expect((await answer(id, index, right)).status).toBe(200);
     }
@@ -333,7 +334,8 @@ describe('Prueba final de M1', () => {
 
   async function completeQuiz() {
     const quiz = await start();
-    for (const index of [0, 1]) expect((await answer(quiz, index, true)).status).toBe(200);
+    for (const index of questions.keys())
+      expect((await answer(quiz, index, true)).status).toBe(200);
     expect((await finish(quiz)).status).toBe(200);
   }
 
@@ -412,7 +414,7 @@ describe('Prueba final de M1', () => {
     expect(await db.studentBadge.count()).toBe(1);
     expect(await db.student.findUniqueOrThrow({ where: { id: studentId } })).toMatchObject({
       xp: 100,
-      coins: 7,
+      coins: 10,
     });
     expect((await request('/modules/m2')).status).toBe(200);
   });

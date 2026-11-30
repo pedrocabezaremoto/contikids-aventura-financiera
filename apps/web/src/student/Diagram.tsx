@@ -6,6 +6,12 @@ const labelColors = { green: 'bg-green', red: 'bg-[#ffaaaa]', blue: 'bg-[#a6cbf5
 
 function Symbol({ token }: { token: DiagramToken }) {
   switch (token.kind) {
+    case 'exchange':
+      return (
+        <span role="img" aria-label="intercambio">
+          ⇄
+        </span>
+      );
     case 'arrow':
       return (
         <span aria-label="hacia" role="img">

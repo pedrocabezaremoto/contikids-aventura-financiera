@@ -17,8 +17,17 @@ describe('parseDiagram', () => {
     const tokens = parseDiagram(diagram);
     expect(tokens).toHaveLength(diagram.split(' ').length);
     expect(tokens.some((t) => t.kind === 'text')).toBe(false);
-    expect(tokens).toContainEqual({ kind: 'arrow' });
-    expect(tokens).toContainEqual({ kind: 'pig' });
+    const words = diagram.split(' ');
+    for (const [symbol, kind] of [
+      ['>', 'arrow'],
+      ['⇄', 'exchange'],
+      ['PIG', 'pig'],
+      ['COIN', 'coin'],
+    ]) {
+      expect(tokens.filter((t) => t.kind === kind)).toHaveLength(
+        words.filter((word) => word === symbol).length,
+      );
+    }
   });
   it('conserva el orden, la cantidad, el emoji, los colores y los espacios', () => {
     expect(
