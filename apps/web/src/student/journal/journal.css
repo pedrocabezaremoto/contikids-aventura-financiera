@@ -1,0 +1,285 @@
+.journal-page {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.journal-page > a {
+  justify-self: start;
+}
+.journal-page > header p,
+.journal-day {
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.journal-page h1 {
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+  line-height: 1.15;
+}
+.journal-page h2 {
+  font-size: 1.22rem;
+}
+.journal-workspace,
+.journal-editor,
+.journal-operation,
+.journal-sides {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  align-content: start;
+}
+.journal-operation {
+  align-self: start;
+  background: linear-gradient(150deg, #fff8c9, var(--color-card) 75%);
+}
+.journal-day {
+  font-size: 0.83rem;
+}
+.journal-illustration {
+  position: relative;
+  width: 3.25rem;
+  height: 2.25rem;
+  margin: 0.5rem 0.3rem 0.1rem;
+  border-radius: 68% 28% 65% 24%;
+  background: radial-gradient(ellipse at 32% 26%, #fff8c9 4%, transparent 13%), var(--color-yellow);
+  box-shadow: inset -0.18rem -0.24rem 0 var(--color-yellow-shadow);
+  transform: rotate(-12deg);
+}
+.journal-illustration::after {
+  content: '';
+  position: absolute;
+  width: 1.15rem;
+  height: 0.65rem;
+  right: -0.25rem;
+  top: -0.25rem;
+  border-radius: 90% 4%;
+  background: var(--color-green-shadow);
+}
+.journal-button,
+.journal-drop,
+.journal-chip,
+.journal-keys button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 800;
+}
+.journal-button,
+.journal-keys button {
+  background: var(--color-sky-b);
+  color: var(--color-ink);
+}
+.journal-bank {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.45rem 0.2rem 0.7rem;
+  margin: 0.25rem 0 0.6rem;
+}
+.journal-chip {
+  flex: 0 0 auto;
+  max-width: 13rem;
+  text-align: left;
+  background: var(--color-card);
+  border: 2px solid var(--color-sky-b);
+  border-top: 5px solid var(--chip-color, var(--color-teal));
+  line-height: 1.2;
+}
+.journal-chip span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.journal-chip[data-family='2'] {
+  --chip-color: var(--color-red);
+}
+.journal-chip[data-family='3'] {
+  --chip-color: var(--color-purple);
+}
+.journal-chip[data-family='4'] {
+  --chip-color: var(--color-green);
+}
+.journal-chip[data-family='5'] {
+  --chip-color: var(--color-gold);
+}
+.journal-chip[aria-pressed='true'],
+.journal-destination.over {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+}
+.journal-chip.dragging {
+  opacity: 0.45;
+}
+.journal-chip.overlay {
+  display: block;
+  box-shadow: var(--shadow-card);
+}
+.journal-destination {
+  border: 2px solid var(--color-green-shadow);
+  border-radius: 16px;
+  padding: 0.6rem;
+  min-width: 0;
+}
+.journal-destination[data-side='credit'] {
+  border-color: var(--color-blue);
+}
+.journal-destination h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.journal-destination small {
+  font: 600 0.8rem var(--font-body);
+}
+.journal-drop {
+  width: 100%;
+  margin-top: 0.4rem;
+  border: 2px dashed var(--color-green-shadow);
+  background: #eefae8;
+}
+.journal-destination[data-side='credit'] .journal-drop {
+  border-color: var(--color-blue);
+  background: var(--color-sky-b);
+}
+.journal-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+.journal-line > span {
+  flex-basis: 100%;
+}
+.journal-balance {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--color-ink);
+  color: white;
+  border-radius: 16px;
+  padding: 0.45rem;
+  font-size: 0.83rem;
+  text-align: center;
+}
+.journal-balance strong {
+  display: block;
+}
+.journal-scale {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  line-height: 0.9;
+  font-size: 1.1rem;
+  color: var(--color-yellow);
+}
+.journal-scale i {
+  width: 2.6rem;
+  height: 0.25rem;
+  border-radius: 8px;
+  background: currentColor;
+  transition: transform 0.28s;
+}
+.journal-table {
+  min-width: 0;
+}
+.journal-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  text-align: left;
+}
+.journal-table th,
+.journal-table td {
+  padding: 0.45rem 0.3rem;
+  border-bottom: 1px solid var(--color-sky-b);
+  overflow-wrap: anywhere;
+}
+.journal-pad {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(20rem, calc(100% - 1.5rem));
+  max-height: 94dvh;
+  overflow-y: auto;
+  color: var(--color-ink);
+}
+.journal-pad::backdrop {
+  background: rgb(6 24 89 / 0.55);
+}
+.journal-pad output {
+  display: block;
+  font-size: 1.6rem;
+  text-align: right;
+  padding: 0.4rem;
+}
+.journal-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  margin: 0.6rem 0 0.85rem;
+}
+.journal-keys button {
+  min-height: 54px;
+  font-size: 1.25rem;
+}
+@media (max-width: 1023px) {
+  .journal-page:has(.journal-balance) {
+    padding-bottom: 4rem;
+  }
+  .journal-balance {
+    position: fixed;
+    bottom: calc(3.9rem + env(safe-area-inset-bottom));
+    z-index: 21;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 1rem), 26rem);
+    box-shadow: var(--shadow-card);
+  }
+  .journal-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .journal-table tr {
+    display: grid;
+    padding: 0.5rem 0;
+    border-top: 2px solid var(--color-sky-b);
+  }
+  .journal-table td {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 0.35rem;
+    padding: 0.2rem;
+  }
+  .journal-table td::before {
+    content: attr(data-label);
+    font-weight: 800;
+  }
+}
+@media (min-width: 1024px) {
+  .journal-workspace {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    align-items: start;
+  }
+  .journal-bank {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .journal-chip {
+    flex: 1 1 7rem;
+    font-size: 0.8rem;
+  }
+  .journal-operation {
+    position: sticky;
+    top: 5rem;
+  }
+  .journal-sides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

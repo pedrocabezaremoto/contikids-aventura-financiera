@@ -18,6 +18,9 @@ export const GAME_RULES = {
   /** XP al completar por PRIMERA vez cada submódulo. */
   xp: { lesson: 20, quiz: 30, exam: 50 },
 
+  /** XP por la primera anotación correcta de una operación del Diario. */
+  journalEntryXp: 10,
+
   coins: {
     /** Quiz: monedas por cada pregunta acertada (en el 1.º o el 2.º intento). */
     quizPerCorrect: 1,

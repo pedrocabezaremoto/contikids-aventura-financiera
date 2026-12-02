@@ -84,6 +84,7 @@ function BadgeCard({ badge }: { badge: CatalogBadge }) {
 
 function rewardName(key: string) {
   const [activity, module] = key.split(':');
+  if (activity === 'JOURNAL') return 'Asiento del Libro Diario';
   return activity && Object.hasOwn(activityNames, activity) && module
     ? `${activityNames[activity as SubmoduleType]} de ${module}`
     : 'Premio de la aventura';

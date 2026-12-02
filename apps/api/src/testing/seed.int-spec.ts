@@ -67,12 +67,12 @@ it('siembra los seis perfiles, califica con las reglas del juego y conserva todo
       s.badges.length,
     ]),
   ).toEqual([
-    ['andres_m', 0, 0, 0, 0],
+    ['andres_m', 66, 50, 5, 0],
     ['camila_s', 100, 100, 10, 1],
     ['diego_r', 66, 50, 4, 0],
     ['gabriel_l', 100, 100, 10, 1],
     ['luisa_p', 33, 20, 0, 0],
-    ['paola_v', 66, 50, 5, 0],
+    ['paola_v', 0, 0, 0, 0],
   ]);
   for (const s of students) {
     expect(s.xp).toBe(s.rewards.reduce((n, r) => n + r.xp, 0));
@@ -104,7 +104,7 @@ it('siembra los seis perfiles, califica con las reglas del juego y conserva todo
   }
   // Un intento real abierto y un PIN cambiado deben sobrevivir incluso sin haber ganado premios.
   await db.student.update({
-    where: { username: 'andres_m' },
+    where: { username: 'paola_v' },
     data: {
       pinHash: randomUUID(),
       attempts: { create: { quizId: quizzes[0]!.id } },
@@ -141,8 +141,8 @@ it('actualiza saldos del seed antiguo, respeta una sección ajena y conserva pre
     coins: 5,
   });
   expect(await db.student.findUniqueOrThrow({ where: { username: 'camila_s' } })).toMatchObject({
-    xp: 0,
-    coins: 0,
+    xp: 100,
+    coins: 10,
   });
   const outside = await db.student.findUniqueOrThrow({ where: { username: 'otro' } });
   const quiz = await db.quiz.findFirstOrThrow({ where: { type: 'QUIZ' } });
@@ -174,16 +174,32 @@ it('actualiza saldos del seed antiguo, respeta una sección ajena y conserva pre
   await db.contentBlock.create({
     data: { lessonId: lesson.id, kind: 'text', order: 99, text: 'Sobrante' },
   });
+  const journalStudent = await db.student.findUniqueOrThrow({ where: { username: 'camila_s' } });
+  const exercise = await db.practiceExercise.findFirstOrThrow();
+  const entry = await db.journalEntry.create({
+    data: { studentId: journalStudent.id, exerciseId: exercise.id },
+  });
+  await db.rewardGrant.create({
+    data: {
+      studentId: journalStudent.id,
+      key: 'JOURNAL:' + exercise.id,
+      xp: GAME_RULES.journalEntryXp,
+    },
+  });
   expect(seed(true)).toContain('preguntas retiradas con historial');
   expect(await db.student.findUniqueOrThrow({ where: { username: 'andres_m' } })).toMatchObject({
-    xp: 0,
-    coins: 0,
+    xp: 50,
+    coins: 5,
     pinHash: student.pinHash,
   });
   expect(await db.student.findUniqueOrThrow({ where: { username: 'luisa_p' } })).toMatchObject({
     xp: 20,
     coins: 0,
     pinHash: student.pinHash,
+  });
+  expect(await db.journalEntry.findUnique({ where: { id: entry.id } })).toEqual(entry);
+  expect(await db.student.findUniqueOrThrow({ where: { id: journalStudent.id } })).toMatchObject({
+    xp: 100 + GAME_RULES.journalEntryXp,
   });
   expect(await db.student.findUniqueOrThrow({ where: { id: outside.id } })).toEqual(outside);
   expect(

@@ -10,10 +10,15 @@ import { TeacherLogin } from './pages/TeacherLogin';
 import { Welcome } from './pages/Welcome';
 import { LessonPage } from './student/LessonPage';
 import { QuizPage } from './student/QuizPage';
+import { lazy, Suspense } from 'react';
 import { MapPage } from './student/MapPage';
 import { ModulePage } from './student/ModulePage';
 import { StudentLayout } from './student/StudentLayout';
 import { ProfilePage, RewardsPage } from './student/Tabs';
+
+const JournalPage = lazy(() =>
+  import('./student/journal/JournalPage').then((m) => ({ default: m.JournalPage })),
+);
 
 export function App() {
   return (
@@ -33,6 +38,14 @@ export function App() {
                 </RequireRole>
               }
             >
+              <Route
+                path="/diario/:id"
+                element={
+                  <Suspense fallback={<p>Cargando tu Libro Diario…</p>}>
+                    <JournalPage />
+                  </Suspense>
+                }
+              />
               <Route path="/mapa" element={<MapPage />} />
               <Route path="/mapa/:code" element={<ModulePage />} />
               <Route path="/mapa/m1/leccion" element={<LessonPage />} />

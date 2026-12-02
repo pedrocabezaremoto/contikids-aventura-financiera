@@ -357,7 +357,7 @@ export const LEMONADE_SCENARIO = {
   title: 'Mi puesto de limonada',
   description:
     'Una semana con 6 operaciones: registrar en el Diario, pasar al Mayor, cuadrar el Balance de Comprobación y ver la ganancia.',
-  // TODO equipo de Contenido: montos PROVISIONALES, confirmar enunciados y montos finales.
+  // Operaciones y montos aprobados en docs/FASE3_PLAN.md.
   exercises: [
     {
       order: 1,
@@ -466,7 +466,9 @@ export const DEMO_STUDENTS = [
     age: 10,
     avatarColor: '#3e6aa8',
     legacy: [0, 0],
-    lesson: false,
+    lesson: true,
+    quiz: [1, 1, 1, 2, 1],
+    exam: [0, 0, 2, 1, 1, 1],
   },
   {
     fullName: 'Paola V.',
@@ -474,9 +476,7 @@ export const DEMO_STUDENTS = [
     age: 9,
     avatarColor: '#7ed957',
     legacy: [8, 80],
-    lesson: true,
-    quiz: [1, 1, 1, 2, 1],
-    exam: [0, 0, 2, 1, 1, 1],
+    lesson: false,
   },
   {
     fullName: 'Gabriel L.',

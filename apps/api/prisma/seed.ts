@@ -201,8 +201,9 @@ async function seedDemo(moduleIds: Record<ModuleCode, number>) {
     where: { username: { in: DEMO_STUDENTS.map((s) => s.username) } },
     include: { _count: true },
   });
-  // Andrés pudo jugar en 2.5. Reservar en ese caso otro perfil disponible para el recorrido desde cero.
-  const starter = [...DEMO_STUDENTS]
+  // Paola empieza desde cero. Si ya jugó, conservar su historial y reservar otra demo.
+  // Camila sigue siendo el perfil avanzado del Diario.
+  const starter = DEMO_STUDENTS.filter((s) => s.username !== 'camila_s')
     // Preferir otro perfil de Prueba para conservar el ejemplo con solo la Lección.
     .sort((a, b) => Number(a.lesson) - Number(b.lesson) || Number(!!b.exam) - Number(!!a.exam))
     .find((s) => {
@@ -235,10 +236,12 @@ async function seedDemo(moduleIds: Record<ModuleCode, number>) {
             data: { ...base, ...(pinHash && { pinHash, failedPinCount: 0, lockedUntil: null }) },
           })
         : await tx.student.create({ data: { ...base, username: s.username, pinHash: pinHash! } });
+      // Las instalaciones anteriores podían reservar a Andrés como alumno inicial.
+      const keepPreviousStarter = !reset && s.username === 'andres_m' && existing?.xp === 0;
       await seedDemoProgress(
         tx,
         student.id,
-        s.username === starter?.username ? { ...s, lesson: false } : s,
+        s.username === starter?.username || keepPreviousStarter ? { ...s, lesson: false } : s,
         moduleIds,
         reset,
       );

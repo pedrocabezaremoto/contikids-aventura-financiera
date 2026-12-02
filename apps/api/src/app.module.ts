@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AttemptsModule } from './attempts/attempts.module';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
+import { JournalModule } from './journal/journal.module';
 import { LessonsModule } from './lessons/lessons.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgressModule } from './progress/progress.module';
@@ -20,6 +21,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module';
     ProgressModule,
     LessonsModule,
     AttemptsModule,
+    JournalModule,
   ],
 })
 export class AppModule {}

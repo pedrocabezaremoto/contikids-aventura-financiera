@@ -3,9 +3,38 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
-## 2026-11-30 — Sub-fase 2.6 y Fase 2 cerradas en local
+## 2026-12-02 — Sub-fase 3.1 · Libro Diario cerrada en local
 
-M1 «Mi alcancía» se puede recorrer desde el 0 % hasta obtener «Maestro del Dinero» y abrir M2. El siguiente paso es la **Fase 3 — Simulador contable** (Diario, Mayor y Balance por escenario). El cierre corresponde al build local. La publicación queda pendiente de Pedro.
+**Acceso demo.** En el mapa de Camila S. de `DEMO-5A` aparece «Libro Diario · Mi puesto de limonada». El permiso abre únicamente `M5_LEMONADE_WEEK` y la API lo comprueba en cada lectura y envío. La configuración de Compose lo habilita para el próximo despliegue. Para revocar la excepción, establecer `JOURNAL_DEMO_ENABLED=0` en la configuración de la API. El acceso académico sigue el desbloqueo normal de M5. En una sección demo nueva, Paola V. empieza M1 al 0 % y Andrés M. tiene el ejemplo de Prueba pendiente. El seed ordinario conserva el historial previo.
+
+**Diario.** La API ofrece `GET /api/v1/me/scenarios`, `GET /api/v1/scenarios/:id`, `GET /api/v1/me/scenarios/:id/journal` y `POST /api/v1/exercises/:id/journal-attempts` al rol `STUDENT`. Cada revisión guarda sus líneas y resultado. Al acertar, una transacción registra el asiento, las líneas y un premio por alumno y operación. Se adoptaron 10 XP por asiento porque el plan no fijaba la cuantía. El reinicio explícito de M1 conserva los premios del Diario.
+
+**Aceptación verificada.**
+
+- El servidor rechazó un asiento cuadrado con cuentas equivocadas. Guardó `WRONG_ACCOUNT` en `JournalAttempt`, devolvió la pista de Waddles y dejó el Diario vacío. Dos correcciones simultáneas y una repetición posterior dejaron un asiento, dos líneas y un premio. También se probaron el permiso revocado, el acceso académico, el alumno bloqueado y el docente.
+- Pasaron lint, typecheck, el build completo y la compilación del seed. Pasaron 24 unitarias de shared, 5 de web, 68 de API y 26 de integración. Las integraciones y las comprobaciones visuales con BD usaron exclusivamente `contikids_test`.
+- Chrome probó el build en 360×740 y 1366×768 con la API local. En ambos tamaños se verificaron arrastre con dnd-kit, selección por ficha y destino, pista, teclado, balanza nivelada con error, corrección y tabla. La semana acabó con seis asientos, doce líneas, seis premios y Bs. 330 por lado. Se probaron en móvil carga, vacío y error con reintento. Los controles midieron al menos 48 × 48 px, el documento tuvo cero desbordamientos horizontales y la página hizo cero solicitudes a otros orígenes.
+- Se guardaron 13 capturas en `node_modules/.cache/journal31/`, fuera del índice. En Git solo está la plantilla `.env.example`. El trabajo queda local, pendiente de revisión y publicación.
+
+**Siguiente paso de desarrollo.** Sub-fase 3.2 — Libro Mayor en cuentas T, según el [plan aprobado](docs/FASE3_PLAN.md).
+
+## 2026-12-02 — M1 cerrado en producción y Fase 3 aprobada
+
+**Cerrado hoy.** Se ejecutó una vez el seed ordinario en producción con los reinicios de PIN y progreso desactivados. PostgreSQL confirmó «El mundo del dinero» con 7 pasos (6 pares de diagrama y texto más el consejo de Waddles), 5 preguntas de Quiz y 6 de Prueba final. Paola V. es el perfil de DEMO-5A al 0 % para demostrar M1.
+
+**Aprobado por Pedro.** El [plan completo de la Fase 3](docs/FASE3_PLAN.md) cubre Diario, Mayor y Balance. Para M5_LEMONADE_WEEK quedaron aprobados, en orden, Bs. 100, 30, 80, 50, 50 y 20.
+
+**Agenda al aprobar el plan, completada en el cierre local anterior.** Implementar únicamente la **3.1 — Libro Diario**. En backend, registrar cada revisión en `JournalAttempt` mediante `POST /api/v1/exercises/:id/journal-attempts` y crear de forma idempotente `JournalEntry` y sus `JournalLine` al acertar. En frontend, integrar dnd-kit, selección táctil, teclado numérico propio, balanza en vivo y tabla del Diario. Habilitar el acceso demo al escenario M5 para un perfil avanzado según el plan. Comprobar el caso de asiento cuadrado con cuentas equivocadas, pasar lint y typecheck, ejecutar las pruebas en `contikids_test` y verificar visualmente a 360×740.
+
+## 2026-11-30 — Fase 2 cerrada y publicada en main
+
+El commit `385c118`, publicado en `origin/main`, cierra la Sub-fase 2.6. En local se verificó el recorrido de M1 «Mi alcancía» desde el 0 % hasta obtener «Maestro del Dinero» y abrir M2.
+
+### Agenda registrada el 30 de noviembre (véase el cierre del 2 de diciembre)
+
+1. **Comprobar M1 en producción.** Verificar si la lección ya muestra 7 pasos, el Quiz 5 preguntas y la Prueba 6. Como `deploy.sh` omite el seed en una base poblada, si sigue apareciendo el contenido anterior, confirmar que la imagen desplegada incluye `385c118` y aplicar una vez el seed ordinario con las variables de docente que pasa `deploy.sh`. Mantener desactivados los reinicios de PIN y progreso y localizar el perfil de `DEMO-5A` que quedó en 0 % para la demostración.
+2. **Preparar la Fase 3 — Simulador contable (CU-14, M4–M5).** Incorporar el mockup aprobado `libro_diario_propuesta.html`, que falta en `docs/design-refs/`. Queda por diseñar y aprobar el Libro Mayor (cuentas T) y el Balance de Comprobación para móvil y escritorio. Confirmar con Contenido los montos en Bs. de las seis operaciones de `M5_LEMONADE_WEEK`.
+3. **Acordar las sub-fases antes de programar.** Seguir el §11 de [CONTIKIDS_CONTEXTO_LLM.md](docs/CONTIKIDS_CONTEXTO_LLM.md). El servidor registra cada revisión del Diario en `JournalAttempt`. Un asiento correcto genera `JournalEntry` y sus `JournalLine`. Esas líneas alimentan el Mayor y el Balance de cada alumno por escenario.
 
 ### Contenido y sección DEMO-5A
 
@@ -22,7 +51,7 @@ La lección «El mundo del dinero» contiene siete pasos con trueque, dinero y b
 
 Estos valores corresponden a una sección nueva con el umbral habitual del 70 %. Paola puede reintentar la Prueba. Los perfiles completados tienen abierta la lección de M2. Los intentos incluyen las respuestas y sus tiempos. El saldo de cada perfil inicializado coincide con la suma de sus premios en `RewardGrant`.
 
-El seed conserva los PIN y el historial al repetirse. Si Andrés ya jugó, reserva otro perfil disponible para empezar desde cero. Reconoce los saldos ficticios del seed anterior en cuentas sin actividad. El reinicio explícito con `SEED_RESET_DEMO_PROGRESS=1` reconstruye el progreso de M1 de los seis perfiles demo que pertenecen a `DEMO-5A`. La rotación de PIN tiene su propia opción. El despliegue automático omite el seed en bases pobladas, por lo que al publicar esta versión habrá que aplicar el seed ordinario una vez.
+El seed conserva los PIN y el historial al repetirse. Si Andrés ya jugó, reserva otro perfil disponible para empezar desde cero. Reconoce los saldos ficticios del seed anterior en cuentas sin actividad. El reinicio explícito con `SEED_RESET_DEMO_PROGRESS=1` reconstruye el progreso de M1 de los seis perfiles demo que pertenecen a `DEMO-5A`. La rotación de PIN tiene su propia opción.
 
 ### Verificación del cierre
 
@@ -306,7 +335,7 @@ Nada de Contikids escucha en `0.0.0.0`. Ojo: `pnpm dev:api` y la api de producci
 - [x] **Fase 0 — Base** (2026-11-18, aprobada).
 - [x] **Fase 0.5 — Despliegue** (2026-11-18): en vivo, con auto-deploy por webhook probado.
 - [x] **Fase 1 — Acceso** (2026-11-18): en vivo y probada.
-- [x] **Fase 2 — Estudiante** (2026-11-30). Cierre local de las sub-fases 2.1–2.6 con M1 completo y DEMO-5A verificada.
+- [x] **Fase 2 — Estudiante** (2026-11-30). Sub-fases 2.1–2.6 cerradas y publicadas en `main` hasta `385c118`.
 - [ ] Fase 3 — Simulador contable (Diario, Mayor, Balance por escenario).
 - [ ] Fase 4 — Docente (KPIs, CRUD alumnos, progreso, tiempos, reportes).
 - [ ] Fase 5 — Pulido (PWA offline, sonidos, modo oscuro, pruebas 360px).

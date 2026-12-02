@@ -85,7 +85,9 @@ async function resetProgress(db: Db, studentId: number) {
   await db.attemptAnswer.deleteMany({ where: { attempt: where } });
   await db.attempt.deleteMany({ where });
   await db.studentBadge.deleteMany({ where });
-  await db.rewardGrant.deleteMany({ where });
+  await db.rewardGrant.deleteMany({
+    where: { ...where, NOT: { key: { startsWith: 'JOURNAL:' } } },
+  });
   await db.submoduleProgress.deleteMany({ where });
   await db.moduleProgress.deleteMany({ where });
 }
@@ -175,11 +177,13 @@ export async function seedDemoProgress(
     });
     await db.rewardGrant.createMany({ data: grants });
   }
+  // El reinicio de M1 conserva los asientos del Diario y sus premios.
+  const totals = await db.rewardGrant.aggregate({
+    where: { studentId },
+    _sum: { coins: true, xp: true },
+  });
   await db.student.update({
     where: { id: studentId },
-    data: {
-      coins: grants.reduce((total, grant) => total + (grant.coins ?? 0), 0),
-      xp: grants.reduce((total, grant) => total + (grant.xp ?? 0), 0),
-    },
+    data: { coins: totals._sum.coins ?? 0, xp: totals._sum.xp ?? 0 },
   });
 }

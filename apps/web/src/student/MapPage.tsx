@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import type { MapModule } from '@contikids/shared';
+import { Link, useNavigate } from 'react-router';
+import type { JournalScenario, MapModule } from '@contikids/shared';
 import { Waddles } from '../components/ui';
-import { useMap } from '../lib/queries';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
+import { studentKey, useMap } from '../lib/queries';
 import { LOCKED_COLOR, shadeOf, textOn } from './colors';
 import { CheckIcon, LockIcon } from './icons';
 import { QueryError } from './QueryState';
@@ -94,6 +96,10 @@ function Island({
 /** /mapa — camino vertical con las 5 islas. Tocar una abierta la "acerca" (zoom) a sus submódulos. */
 export function MapPage() {
   const map = useMap();
+  const scenarios = useQuery({
+    queryKey: [...studentKey, 'scenarios'],
+    queryFn: () => api<JournalScenario[]>('/me/scenarios'),
+  });
   const navigate = useNavigate();
   const [hint, setHint] = useState('');
 
@@ -117,6 +123,12 @@ export function MapPage() {
   return (
     <>
       <h1 className="text-center text-2xl">Tu mapa de aventura</h1>
+      {scenarios.data?.map((s) => (
+        <Link className="btn-game self-center" key={s.id} to={'/diario/' + s.id}>
+          Libro Diario · {s.title}
+        </Link>
+      ))}
+      {scenarios.isError && <QueryError onRetry={() => void scenarios.refetch()} />}
       {hint && <Waddles mood="oops">{hint}</Waddles>}
       <div
         className="relative mx-auto w-full max-w-sm"

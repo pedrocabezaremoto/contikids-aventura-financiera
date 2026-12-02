@@ -14,7 +14,7 @@ export class ProgressService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Todos los módulos con el estado de este alumno (calculado al leer). */
-  private async load(
+  async getModuleStates(
     studentId: number,
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<ModuleState[]> {
@@ -57,7 +57,7 @@ export class ProgressService {
         where: { id: studentId },
         select: { coins: true, xp: true },
       }),
-      this.load(studentId),
+      this.getModuleStates(studentId),
     ]);
     if (!student) throw new NotFoundException('Alumno no encontrado');
     return { coins: student.coins, xp: student.xp, modules: states.map((s) => s.module) };
@@ -90,7 +90,7 @@ export class ProgressService {
             owners: { where: { studentId }, select: { earnedAt: true } },
           },
         });
-        const modules = await this.load(studentId, db);
+        const modules = await this.getModuleStates(studentId, db);
         return {
           coins: student.coins,
           xp: student.xp,
@@ -137,7 +137,7 @@ export class ProgressService {
         return {
           ...student,
           badges: student.badges.map(({ badge }) => badge),
-          modules: await this.load(studentId, db),
+          modules: await this.getModuleStates(studentId, db),
         };
       },
       { isolationLevel: 'RepeatableRead' },
@@ -146,7 +146,7 @@ export class ProgressService {
 
   /** GET /modules/:ref — `ref` = id numérico o código ("M1"). Módulo cerrado → 403 CONTENT_LOCKED. */
   async getModule(studentId: number, ref: string, db: Prisma.TransactionClient = this.prisma) {
-    const states = await this.load(studentId, db);
+    const states = await this.getModuleStates(studentId, db);
     const found = /^\d+$/.test(ref)
       ? states.find((s) => s.module.id === Number(ref))
       : states.find((s) => s.module.code === ref.toUpperCase());

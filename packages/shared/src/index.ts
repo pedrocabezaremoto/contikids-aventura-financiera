@@ -13,3 +13,13 @@ export type { LessonBlock, LessonDetail, LessonCompletion } from './lesson-types
 export type { QuizDetail, QuizQuestion, QuizFeedback, QuizResult, ExamResult } from './quiz-types';
 export type { CatalogBadge, ProfileData, RewardsData } from './student-summary';
 export { scoreCompletedQuiz } from './quiz-score';
+export type {
+  JournalAccount,
+  JournalDetail,
+  JournalErrorCode,
+  JournalExercise,
+  JournalLineInput,
+  JournalReview,
+  JournalRow,
+  JournalScenario,
+} from './journal-types';
