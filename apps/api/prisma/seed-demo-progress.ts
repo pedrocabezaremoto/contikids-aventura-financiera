@@ -86,7 +86,10 @@ async function resetProgress(db: Db, studentId: number) {
   await db.attempt.deleteMany({ where });
   await db.studentBadge.deleteMany({ where });
   await db.rewardGrant.deleteMany({
-    where: { ...where, NOT: { key: { startsWith: 'JOURNAL:' } } },
+    where: {
+      ...where,
+      NOT: [{ key: { startsWith: 'JOURNAL:' } }, { key: { startsWith: 'LEDGER:' } }],
+    },
   });
   await db.submoduleProgress.deleteMany({ where });
   await db.moduleProgress.deleteMany({ where });

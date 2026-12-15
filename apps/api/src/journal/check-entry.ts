@@ -1,16 +1,18 @@
 import type { JournalErrorCode, JournalLineInput } from '@contikids/shared';
 
 export const feedback: Record<JournalErrorCode, string> = {
-  MISSING_ACCOUNT: 'Fíjate en lo que entra y lo que sale. ¿Qué cuenta te falta?',
+  MISSING_ACCOUNT:
+    'Cuenta la historia en dos partes. ¿Qué recibes o qué deuda baja? ¿De dónde sale el dinero? Busca la ficha que falta.',
   MISSING_SIDE:
-    'Coloca una cuenta en el Debe y otra en el Haber para contar los dos lados de la operación.',
+    'Mira el lado vacío. En el Debe va lo que recibes o la deuda que baja. En el Haber, lo que sale o de dónde viene. ¿Qué falta contar?',
   WRONG_ACCOUNT:
-    'Una de las cuentas no participa en esta operación. Lee la pista y prueba con otra ficha.',
-  WRONG_SIDE: 'Revisa dónde pusiste la cuenta. ¿Recibe en el Debe o entrega en el Haber?',
+    'Imagina el puesto antes y después. ¿Qué cambió? Busca una ficha para ese cambio y otra para explicar de dónde vino.',
+  WRONG_SIDE:
+    'Sigue el recorrido del dinero. ¿Qué recibes o qué deuda baja? Mira el Debe. Luego revisa en el Haber qué sale o de dónde viene.',
   UNBALANCED:
-    'Los dos lados suman cantidades distintas. Revisa los importes para nivelar la balanza.',
+    'Compara las dos sumas. ¿Qué lado pesa más? Vuelve a leer la cantidad y revisa una ficha a la vez.',
   WRONG_AMOUNT:
-    'Mira el importe de la operación y escribe esa cantidad en cada cuenta que corresponda.',
+    'Busca el precio o la cantidad en la historia. Compara sus cifras con las del Debe y después con las del Haber.',
 };
 
 function validAmount(n: number) {

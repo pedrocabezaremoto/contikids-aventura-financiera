@@ -19,7 +19,7 @@ COPY packages/shared/package.json packages/shared/
 # El postinstall de la api corre `prisma generate`: necesita el schema.
 COPY apps/api/prisma apps/api/prisma
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --frozen-lockfile --filter @contikids/api
+    pnpm install --frozen-lockfile --filter @contikids/api...
 # La api importa @contikids/shared (game-rules): se compila primero (dist) y luego la api.
 COPY packages/shared packages/shared
 COPY apps/api apps/api

@@ -363,7 +363,7 @@ export const LEMONADE_SCENARIO = {
       order: 1,
       dayLabel: 'Día 1',
       statement: 'Pones Bs. 100 de tus ahorros para empezar tu puesto de limonada.',
-      hint: '¿Qué cuenta recibe el dinero? ¿De quién es ese dinero?',
+      hint: '¿Qué sacas de tus ahorros? Piensa dónde lo guardas en el puesto. ¿Lo aportaste tú o te lo prestaron?',
       solution: [
         { accountCode: '1.1', debit: 100 },
         { accountCode: '3.1', credit: 100 },
@@ -373,7 +373,7 @@ export const LEMONADE_SCENARIO = {
       order: 2,
       dayLabel: 'Día 2',
       statement: 'Compras limones por Bs. 30 y pagas en efectivo.',
-      hint: 'Entran limones (mercancía) y sale dinero de tu alcancía.',
+      hint: '¿Qué recibes para preparar la limonada? Busca la cuenta que guarda esos productos. ¿De dónde sacaste el dinero para pagar?',
       solution: [
         { accountCode: '1.3', debit: 30 },
         { accountCode: '1.1', credit: 30 },
@@ -383,7 +383,7 @@ export const LEMONADE_SCENARIO = {
       order: 3,
       dayLabel: 'Día 3',
       statement: 'Vendes 4 vasos de limonada y te pagan Bs. 80 en efectivo.',
-      hint: '¿Qué cuenta recibe el dinero? Esa va en el Debe. ¿Por qué entró? Esa va en el Haber.',
+      hint: '¿Qué te dieron los clientes? Piensa dónde lo guardas. ¿Qué hiciste para ganar ese dinero?',
       solution: [
         { accountCode: '1.1', debit: 80 },
         { accountCode: '4.1', credit: 80 },
@@ -393,7 +393,7 @@ export const LEMONADE_SCENARIO = {
       order: 4,
       dayLabel: 'Día 4',
       statement: 'Un familiar te presta Bs. 50 para el puesto.',
-      hint: 'Entra dinero a tu alcancía, pero hay que devolverlo.',
+      hint: '¿Qué recibes y dónde lo guardas? Ahora piensa en tu familiar. ¿Tendrás que devolverle algo?',
       solution: [
         { accountCode: '1.1', debit: 50 },
         { accountCode: '2.1', credit: 50 },
@@ -403,7 +403,7 @@ export const LEMONADE_SCENARIO = {
       order: 5,
       dayLabel: 'Día 5',
       statement: 'Le devuelves a tu familiar los Bs. 50 que te prestó.',
-      hint: 'Sale dinero de tu alcancía y ya no debes nada.',
+      hint: 'Al devolver el dinero, ¿qué deuda se hace más pequeña? Busca su cuenta. Después piensa de dónde sacaste el dinero.',
       solution: [
         { accountCode: '2.1', debit: 50 },
         { accountCode: '1.1', credit: 50 },
@@ -413,7 +413,7 @@ export const LEMONADE_SCENARIO = {
       order: 6,
       dayLabel: 'Día 6',
       statement: 'Compras vasos por Bs. 20.',
-      hint: 'Pagaste algo para tu puesto. ¿De dónde sale el dinero?',
+      hint: '¿Qué compraste para servir la limonada? Piensa qué cuenta reúne lo que gastas al trabajar. ¿De dónde salió el pago?',
       solution: [
         { accountCode: '5.1', debit: 20 },
         { accountCode: '1.1', credit: 20 },

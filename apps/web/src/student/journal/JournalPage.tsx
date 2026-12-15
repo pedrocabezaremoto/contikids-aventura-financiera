@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import confetti from 'canvas-confetti';
 import {
   formatBs,
@@ -44,7 +44,12 @@ function Editor({
     onSuccess: async (result) => {
       if (!result.correct) return;
       if (result.xpAwarded)
-        void confetti({ particleCount: 50, spread: 70, disableForReducedMotion: true });
+        void confetti({
+          particleCount: 50,
+          spread: 70,
+          colors: ['#6fcfd4', '#7ed957', '#ecc911', '#ff5757'],
+          disableForReducedMotion: true,
+        });
       await cache.invalidateQueries({ queryKey: studentKey });
     },
   });
@@ -105,7 +110,12 @@ function Editor({
                 Siguiente operación
               </button>
             ) : (
-              <p>¡Registraste todas las operaciones!</p>
+              <>
+                <p>¡Registraste todas las operaciones!</p>
+                <Link className="btn-game" to={'/mayor/' + scenario.id}>
+                  Libro Mayor · Las cajas T
+                </Link>
+              </>
             )}
           </>
         ) : (
@@ -188,6 +198,25 @@ function Journal({ scenario, entries }: { scenario: JournalDetail; entries: Jour
         <p>Libro Diario</p>
         <h1>{scenario.title}</h1>
       </header>
+      <details className="journal-example card-game">
+        <summary>Ver ejemplo</summary>
+        <Waddles>Imagina que vendes una pulsera por {formatBs(15)} en efectivo.</Waddles>
+        <ol>
+          <li>
+            <strong>1. ¿Qué recibes?</strong> Dinero. Lo guardas en Caja. Anota {formatBs(15)} en el
+            Debe de Caja.
+          </li>
+          <li>
+            <strong>2. ¿De dónde viene?</strong> De vender la pulsera. Anota {formatBs(15)} en el
+            Haber de Ventas.
+          </li>
+          <li>
+            <strong>3. Compara los lados.</strong> {formatBs(15)} en el Debe y {formatBs(15)} en el
+            Haber. ¡La balanza queda nivelada!
+          </li>
+        </ol>
+        <p>Es solo un ejemplo. Tu Diario sigue igual.</p>
+      </details>
       {exercise && scenario.accounts.length ? (
         <Editor key={exercise.id} scenario={scenario} exercise={exercise} change={change} />
       ) : (

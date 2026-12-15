@@ -128,6 +128,13 @@ export function MapPage() {
           Libro Diario · {s.title}
         </Link>
       ))}
+      {scenarios.data
+        ?.filter((s) => s.ledgerReady)
+        .map((s) => (
+          <Link className="btn-game self-center" key={s.id} to={'/mayor/' + s.id}>
+            Libro Mayor · Las cajas T
+          </Link>
+        ))}
       {scenarios.isError && <QueryError onRetry={() => void scenarios.refetch()} />}
       {hint && <Waddles mood="oops">{hint}</Waddles>}
       <div

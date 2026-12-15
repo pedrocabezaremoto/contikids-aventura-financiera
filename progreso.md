@@ -3,6 +3,47 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
+## 2026-12-15 — Diario 3.1 y Libro Mayor 3.2 en local
+
+**Estado.** Pedro aprobó la 3.2 y su publicación el 15 de diciembre. La versión anterior es la 3.1 (`e252df3`). El siguiente desarrollo es la **3.3 — Balance de Comprobación**.
+
+**Libro Diario.** Haber indica «Sale / de dónde viene». La tarjeta desplegable «Ver ejemplo» explica paso a paso la venta de una pulsera sin enviar intentos ni otorgar premios. Se actualizaron las seis pistas de la semana y los seis mensajes de error. La migración `20261215090000_lemonade_hints` actualiza las pistas en escenarios ya creados al desplegar, sin repetir el seed.
+
+**Libro Mayor.** Tras los seis asientos aparece «Libro Mayor · Las cajas T» en el Diario y en el mapa. En `/mayor/:id` se trasladan doce renglones por arrastre, toque o teclado. Una cuenta por pantalla en móvil y cuadrícula en escritorio. El alumno compara totales, ve la diferencia y elige deudor, acreedor o sin saldo. El préstamo queda en cero. Waddles guía las correcciones y celebra el cierre con confeti. El botón del Balance queda deshabilitado hasta la 3.3.
+
+**API.** `GET /api/v1/me/scenarios/:id/ledger` y `POST /api/v1/me/scenarios/:id/ledger/complete` comparten los permisos de estudiante y demo del Diario. El servidor agrupa los asientos aprobados por alumno y escenario, mantiene la referencia de origen y comprueba cada línea, cuenta, lado y saldo. Zod valida los contratos compartidos. Pedro aprobó 30 XP por el primer cierre, configurables en `GAME_RULES.ledgerCompletionXp`. El premio único `LEDGER:<id>` sobrevive al reinicio de M1. Los traslados parciales viven en la pantalla hasta el cierre. Al volver tras completarlo se consulta el Mayor resuelto.
+
+**Pruebas locales.** Pasaron lint, typecheck, build completo y el control del lockfile. Pasaron 97 unitarias (24 shared, 5 web y 68 API) y 27 integraciones en `contikids_test`. Se verificaron permisos, intentos fallidos, rechazos de respuestas incompletas, duplicadas o incorrectas y dos cierres concurrentes con un solo premio. Las seis cuentas suman Bs. 330 por lado en movimientos y Bs. 180 por lado en saldos.
+
+**Chrome headless.** Se completó la semana con el perfil avanzado de DEMO-5A en 360×740 y 1366×768 sobre esquemas temporales de `contikids_test`. Se comprobaron el ejemplo antes del Día 1, Haber, las seis pistas, un asiento con cuentas equivocadas, carga, vacío, error y reintento, arrastre y selección, errores de cuenta, lado y saldo, los doce traslados y las seis respuestas. El cierre pasó de 60 a 90 XP y la reapertura desde el mapa mantuvo un solo premio. Controles de al menos 48×48 px, sin desbordamiento horizontal ni solicitudes externas. Las 30 capturas temporales se eliminaron antes del commit.
+
+## 2026-12-02 — Libro Diario validado en producción
+
+Al cierre de las 3:20 p. m. (hora de Venezuela), Pedro confirmó en producción el commit `e252df3`. Entró con Camila S. de `DEMO-5A` y revisó «Mi puesto de limonada» en `/diario/1`. Con esta revisión queda cerrada la 3.1. Las pruebas automatizadas y el caso del asiento cuadrado con cuentas equivocadas se detallan en el cierre local de abajo.
+
+### Recomendaciones de Pedro para la Prueba de M1
+
+- [ ] **Pregunta 3 de 6 · Trueque.** Antes de responder, mostrar a una persona que ofrece una gallina y a otra que la rechaza porque no la necesita.
+- [ ] **Pregunta 5 de 6 · Resta.** Mostrar `120 − 50 = ?` junto al enunciado. Reservar el resultado para después de la respuesta del alumno.
+- [ ] **Pregunta 6 de 6 · Ahorro.** En el problema de la pelota de Bs. 100 y los Bs. 40 ahorrados, ilustrar a un niño que deposita monedas en la alcancía de Waddles. Mostrar la escena antes de responder, con una imagen colorida y legible para niños de 9 a 11 años.
+
+### Pulido visual pendiente
+
+- [ ] Integrar el logo del menú lateral con fondo transparente o en una tarjeta redondeada con sombra suave.
+- [ ] Redondear las barras de progreso de Lección y Quiz siguiendo la de `/mapa/m1`.
+- [ ] Engrosar las flechas de los diagramas y ajustar su tamaño al de los iconos Twemoji.
+- [ ] Centrar «¡Lección completada!» dentro de una tarjeta blanca destacada.
+- [ ] Ajustar el panel turquesa izquierdo del acceso en escritorio según la referencia visual.
+
+### Retomada del 2 de diciembre · entre 8:00 y 8:30 p. m., hora de Venezuela
+
+La próxima sesión se dedica a la **3.2 — Libro Mayor en cuentas T**. La 3.3 — Balance de Comprobación queda para la entrega posterior.
+
+1. Leer el [plan aprobado de la Fase 3](docs/FASE3_PLAN.md), el [contexto técnico, §11.3](docs/CONTIKIDS_CONTEXTO_LLM.md), el esquema Prisma y la implementación del Diario en API y web.
+2. En `GET /api/v1/me/scenarios/:id/ledger`, aplicar el mismo permiso de estudiante y acceso demo que en el Diario. Calcular en el servidor los movimientos, totales y saldos de cada cuenta a partir de las líneas de asientos correctos del alumno y del escenario. Conservar la referencia al asiento de origen.
+3. Desde el simulador, permitir elegir un renglón del Diario, llevarlo al Debe o al Haber de su cuenta T y elegir el lado del saldo. Mostrar una T por pantalla en móvil y el Diario junto a la cuadrícula de cuentas en escritorio. Usar los colores del plan de cuentas y `formatBs`.
+4. Verificar carga, vacío y error, controles de al menos 48 px, ausencia de desbordamiento horizontal y de peticiones a CDN. Ejecutar lint, typecheck, unitarias, integración exclusivamente en `contikids_test`, build y Chrome a 360×740 y 1366×768. Documentar el cierre local y dejar los cambios para revisión antes de publicar.
+
 ## 2026-12-02 — Sub-fase 3.1 · Libro Diario cerrada en local
 
 **Acceso demo.** En el mapa de Camila S. de `DEMO-5A` aparece «Libro Diario · Mi puesto de limonada». El permiso abre únicamente `M5_LEMONADE_WEEK` y la API lo comprueba en cada lectura y envío. La configuración de Compose lo habilita para el próximo despliegue. Para revocar la excepción, establecer `JOURNAL_DEMO_ENABLED=0` en la configuración de la API. El acceso académico sigue el desbloqueo normal de M5. En una sección demo nueva, Paola V. empieza M1 al 0 % y Andrés M. tiene el ejemplo de Prueba pendiente. El seed ordinario conserva el historial previo.
@@ -14,7 +55,7 @@
 - El servidor rechazó un asiento cuadrado con cuentas equivocadas. Guardó `WRONG_ACCOUNT` en `JournalAttempt`, devolvió la pista de Waddles y dejó el Diario vacío. Dos correcciones simultáneas y una repetición posterior dejaron un asiento, dos líneas y un premio. También se probaron el permiso revocado, el acceso académico, el alumno bloqueado y el docente.
 - Pasaron lint, typecheck, el build completo y la compilación del seed. Pasaron 24 unitarias de shared, 5 de web, 68 de API y 26 de integración. Las integraciones y las comprobaciones visuales con BD usaron exclusivamente `contikids_test`.
 - Chrome probó el build en 360×740 y 1366×768 con la API local. En ambos tamaños se verificaron arrastre con dnd-kit, selección por ficha y destino, pista, teclado, balanza nivelada con error, corrección y tabla. La semana acabó con seis asientos, doce líneas, seis premios y Bs. 330 por lado. Se probaron en móvil carga, vacío y error con reintento. Los controles midieron al menos 48 × 48 px, el documento tuvo cero desbordamientos horizontales y la página hizo cero solicitudes a otros orígenes.
-- Se guardaron 13 capturas en `node_modules/.cache/journal31/`, fuera del índice. En Git solo está la plantilla `.env.example`. El trabajo queda local, pendiente de revisión y publicación.
+- Se guardaron 13 capturas en `node_modules/.cache/journal31/`, fuera del índice. En Git solo está la plantilla `.env.example`. La publicación posterior corresponde al commit `e252df3`.
 
 **Siguiente paso de desarrollo.** Sub-fase 3.2 — Libro Mayor en cuentas T, según el [plan aprobado](docs/FASE3_PLAN.md).
 
@@ -336,7 +377,7 @@ Nada de Contikids escucha en `0.0.0.0`. Ojo: `pnpm dev:api` y la api de producci
 - [x] **Fase 0.5 — Despliegue** (2026-11-18): en vivo, con auto-deploy por webhook probado.
 - [x] **Fase 1 — Acceso** (2026-11-18): en vivo y probada.
 - [x] **Fase 2 — Estudiante** (2026-11-30). Sub-fases 2.1–2.6 cerradas y publicadas en `main` hasta `385c118`.
-- [ ] Fase 3 — Simulador contable (Diario, Mayor, Balance por escenario).
+- [ ] Fase 3 — Simulador contable. Libro Diario validado en producción (`e252df3`), Libro Mayor implementado, verificado en local y aprobado por Pedro. Siguiente entrega en la 3.3 — Balance de Comprobación.
 - [ ] Fase 4 — Docente (KPIs, CRUD alumnos, progreso, tiempos, reportes).
 - [ ] Fase 5 — Pulido (PWA offline, sonidos, modo oscuro, pruebas 360px).
 

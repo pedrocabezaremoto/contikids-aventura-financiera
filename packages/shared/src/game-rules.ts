@@ -20,6 +20,7 @@ export const GAME_RULES = {
 
   /** XP por la primera anotación correcta de una operación del Diario. */
   journalEntryXp: 10,
+  ledgerCompletionXp: 30,
 
   coins: {
     /** Quiz: monedas por cada pregunta acertada (en el 1.º o el 2.º intento). */

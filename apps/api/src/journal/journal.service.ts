@@ -1,8 +1,12 @@
+import { groupLedger, verifyLedger } from './ledger';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '@prisma/client';
 import {
   GAME_RULES,
+  type LedgerDetail,
+  type LedgerSubmission,
+  type LedgerResult,
   type JournalDetail,
   type JournalLineInput,
   type JournalReview,
@@ -47,7 +51,13 @@ export class JournalService {
   }
 
   async list(studentId: number) {
-    return (await this.available(studentId, this.db)).map(({ id, title }) => ({ id, title }));
+    const scenarios = await this.available(studentId, this.db);
+    return Promise.all(
+      scenarios.map(async ({ id, title }) => {
+        const ready = await this.ready(studentId, id, this.db);
+        return { id, title, ...(ready ? { ledgerReady: true } : {}) };
+      }),
+    );
   }
 
   private async authorize(studentId: number, id: number, db: Prisma.TransactionClient) {
@@ -108,6 +118,70 @@ export class JournalService {
         credit: l.credit.toNumber(),
       })),
     }));
+  }
+
+  private async ready(studentId: number, scenarioId: number, db: Prisma.TransactionClient) {
+    const exercises = await db.practiceExercise.findMany({
+      where: { scenarioId },
+      select: { entries: { where: { studentId }, select: { id: true } } },
+    });
+    return exercises.length === 6 && exercises.every((e) => e.entries.length === 1);
+  }
+
+  async ledger(
+    studentId: number,
+    id: number,
+    db: Prisma.TransactionClient = this.db,
+  ): Promise<LedgerDetail> {
+    await this.authorize(studentId, id, db);
+    const entries = await db.journalEntry.findMany({
+      where: { studentId, exercise: { scenarioId: id } },
+      orderBy: { id: 'asc' },
+      select: {
+        id: true,
+        exercise: { select: { dayLabel: true } },
+        lines: { orderBy: { id: 'asc' }, include: { account: { select: accountFields } } },
+      },
+    });
+    const accounts = groupLedger(
+      entries.flatMap((e, i) =>
+        e.lines.map((l) => ({
+          entryId: e.id,
+          number: i + 1,
+          dayLabel: e.exercise.dayLabel,
+          lineId: l.id,
+          accountCode: l.account.code,
+          name: l.account.name,
+          side: l.debit.gt(0) ? ('DEBIT' as const) : ('CREDIT' as const),
+          amount: l.debit.plus(l.credit).toNumber(),
+        })),
+      ),
+    );
+    const completed = await db.rewardGrant.findUnique({
+      where: { studentId_key: { studentId, key: 'LEDGER:' + id } },
+    });
+    const ready =
+      entries.length === 6 &&
+      entries.every((e) => e.lines.length > 0) &&
+      (await this.ready(studentId, id, db));
+    return { accounts, ready, completed: !!completed };
+  }
+
+  async complete(studentId: number, id: number, input: LedgerSubmission): Promise<LedgerResult> {
+    return this.db.$transaction(async (tx) => {
+      const ledger = await this.ledger(studentId, id, tx);
+      if (!ledger.ready)
+        return { correct: false, message: 'Primero registra los seis días en el Diario.' };
+      const message = verifyLedger(ledger.accounts, input);
+      if (message) return { correct: false, message };
+      const { xpAwarded } = await this.rewards.grant(
+        tx,
+        studentId,
+        'LEDGER:' + id,
+        GAME_RULES.ledgerCompletionXp,
+      );
+      return { correct: true, xpAwarded };
+    });
   }
 
   async review(

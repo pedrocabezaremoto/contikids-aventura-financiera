@@ -1,5 +1,7 @@
+import { ledgerSubmission } from '@contikids/shared';
 import {
   Body,
+  BadRequestException,
   Controller,
   Get,
   HttpCode,
@@ -69,5 +71,23 @@ export class JournalController {
     @Body() input: ReviewDto,
   ) {
     return this.journal.review(user.sub, id, input.lines);
+  }
+
+  @Get('me/scenarios/:id/ledger')
+  ledger(@CurrentUser() user: TokenPayload, @Param('id', ParseIntPipe) id: number) {
+    return this.journal.ledger(user.sub, id);
+  }
+
+  @Post('me/scenarios/:id/ledger/complete')
+  @HttpCode(200)
+  complete(
+    @CurrentUser() user: TokenPayload,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: unknown,
+  ) {
+    const parsed = ledgerSubmission.safeParse(body);
+    if (!parsed.success)
+      throw new BadRequestException('Revisa el formato de los movimientos y saldos.');
+    return this.journal.complete(user.sub, id, parsed.data);
   }
 }

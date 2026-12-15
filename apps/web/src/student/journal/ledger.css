@@ -1,0 +1,183 @@
+.ledger {
+  color: #061859;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ledger h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+.ledger header,
+.ledger h2,
+.ledger .solved,
+.balances p {
+  text-align: center;
+  font-weight: 800;
+}
+.ledger h2 {
+  font-size: 1.07rem;
+  margin-bottom: 6px;
+}
+.ledger button,
+.ledger select,
+.ledger-row {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #6fcfd4 24%, transparent);
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid #6fcfd4;
+}
+.ledger button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.ledger button:focus-visible,
+.ledger select:focus-visible {
+  outline: 3px solid #061859;
+  outline-offset: 2px;
+}
+.ledger .finish,
+.ledger .solved {
+  background: #7ed957;
+  border-radius: 12px;
+  padding: 10px;
+}
+.ledger .card-game {
+  padding: 12px;
+  min-width: 0;
+}
+.ledger-work,
+.ledger-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.ledger-list {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+}
+.ledger-row {
+  display: grid;
+  width: 100%;
+  font-size: 0.92rem;
+  text-align: center;
+  background: #6fcfd4;
+  color: #061859;
+  user-select: none;
+  touch-action: manipulation;
+}
+.ledger-row span {
+  font-size: 0.8rem;
+}
+.ledger button[aria-pressed='true'],
+.ledger button.over {
+  background: #ecc911;
+  border-color: #061859;
+}
+.ledger label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+.ledger select {
+  min-width: 0;
+  flex: 1;
+  background: #6fcfd4;
+}
+.ledger-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 4px solid #061859;
+}
+.ledger .ledger-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.81rem;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+  min-height: 104px;
+}
+.ledger-column strong:first-child {
+  font-size: 1rem;
+}
+.ledger-column strong:last-child {
+  margin-top: auto;
+  border-top: 2px solid #2e9ca3;
+  width: 100%;
+}
+.ledger .ledger-column + .ledger-column {
+  border-left: 4px solid #061859;
+  background-color: color-mix(in srgb, #ecc911 20%, transparent);
+}
+.ledger .ledger-column.over {
+  background: #ecc911;
+}
+.balances,
+.solved {
+  margin-top: 10px;
+}
+.balances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 0.9rem;
+}
+.balances p,
+.balances button:last-child {
+  grid-column: 1/-1;
+}
+.ledger .desktop-only {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .ledger .mobile-only {
+    display: none;
+  }
+  .ledger .desktop-only {
+    display: block;
+  }
+  .ledger-work {
+    grid-template-columns: minmax(180px, 23%) minmax(0, 1fr);
+  }
+  .ledger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ledger-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 5px;
+  }
+  .ledger-source {
+    position: sticky;
+    top: 82px;
+  }
+  .ledger h1 {
+    font-size: 2rem;
+  }
+}
+
+.ledger-guide {
+  scroll-margin-top: 84px;
+}
+.ledger .ledger-column:disabled {
+  opacity: 1;
+}
+.ledger-row strong {
+  font-size: 0.85rem;
+}
+.ledger .card-game > button:disabled {
+  margin-top: 12px;
+}

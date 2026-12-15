@@ -1,3 +1,4 @@
+import { GAME_RULES, ledgerDetail, ledgerResult } from '@contikids/shared';
 import type { JournalDetail } from '@contikids/shared';
 import { randomUUID } from 'node:crypto';
 import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
@@ -183,4 +184,69 @@ it('registra el asiento cuadrado con cuentas equivocadas y conserva un solo asie
     ]),
   });
   expect(await db.moduleProgress.count()).toBe(0);
+});
+
+it('protege el Mayor, ignora intentos y valida los doce traslados y seis saldos una sola vez', async () => {
+  const path = '/me/scenarios/' + scenarioId + '/ledger';
+  const empty = { movements: [], balances: [] };
+  const post = (body: unknown, auth = token) => request(path + '/complete', auth, body);
+  for (const auth of [otherToken, teacherToken]) {
+    expect((await request(path, auth)).status).toBe(403);
+    expect((await post(empty, auth)).status).toBe(403);
+  }
+  expect((await post({})).status).toBe(400);
+  await request(review(), token, { lines: wrong });
+  expect(await (await request(path)).json()).toEqual({
+    ready: false,
+    accounts: [],
+    completed: false,
+  });
+  expect(await (await post(empty)).json()).toMatchObject({ correct: false });
+  const exercises = await db.practiceExercise.findMany({ where: { scenarioId } });
+  for (const ex of exercises)
+    await request('/exercises/' + ex.id + '/journal-attempts', token, { lines: ex.solution });
+  const data = ledgerDetail.parse(await (await request(path)).json());
+  expect(data.ready).toBe(true);
+  expect(
+    data.accounts.map((a) => [a.accountCode, a.debit, a.credit, a.balance, a.balanceSide]),
+  ).toEqual([
+    ['1.1', 230, 100, 130, 'DEBIT'],
+    ['1.3', 30, 0, 30, 'DEBIT'],
+    ['2.1', 50, 50, 0, null],
+    ['3.1', 0, 100, 100, 'CREDIT'],
+    ['4.1', 0, 80, 80, 'CREDIT'],
+    ['5.1', 20, 0, 20, 'DEBIT'],
+  ]);
+  const movements = data.accounts.flatMap((a) =>
+    a.movements.map(({ lineId, accountCode, side }) => ({ lineId, accountCode, side })),
+  );
+  const balances = data.accounts.map(({ accountCode, balanceSide }) => ({
+    accountCode,
+    balanceSide,
+  }));
+  const valid = { movements, balances };
+  expect(movements).toHaveLength(12);
+  for (const bad of [
+    { ...valid, movements: movements.slice(1) },
+    { ...valid, movements: [movements[1], ...movements.slice(1)] },
+    { ...valid, movements: [{ ...movements[0], side: 'CREDIT' }, ...movements.slice(1)] },
+    { ...valid, movements: [{ ...movements[0], accountCode: '4.1' }, ...movements.slice(1)] },
+    { ...valid, balances: balances.map((b) => ({ ...b, balanceSide: 'DEBIT' })) },
+  ])
+    expect(await (await post(bad)).json()).toMatchObject({ correct: false });
+  expect(await db.rewardGrant.count()).toBe(6);
+  const results = await Promise.all(
+    [post(valid), post(valid)].map(async (r) => ledgerResult.parse(await (await r).json())),
+  );
+  expect(results).toEqual(
+    expect.arrayContaining([
+      { correct: true, xpAwarded: 0 },
+      { correct: true, xpAwarded: GAME_RULES.ledgerCompletionXp },
+    ]),
+  );
+  expect(await db.rewardGrant.count()).toBe(7);
+  expect(await (await request(path)).json()).toMatchObject({ completed: true });
+  expect((await db.student.findUniqueOrThrow({ where: { id: studentId } })).xp).toBe(
+    6 * GAME_RULES.journalEntryXp + GAME_RULES.ledgerCompletionXp,
+  );
 });

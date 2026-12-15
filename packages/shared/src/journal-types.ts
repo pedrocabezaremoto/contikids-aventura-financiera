@@ -13,6 +13,7 @@ export interface JournalExercise {
 }
 
 export interface JournalScenario {
+  ledgerReady?: boolean;
   id: number;
   title: string;
 }

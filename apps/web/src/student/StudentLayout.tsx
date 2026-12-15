@@ -35,6 +35,7 @@ function Chip({
 export function StudentLayout() {
   const { user } = useAuth();
   const map = useMap();
+  const ledger = useMatch('/mayor/:id');
   const journal = useMatch('/diario/:id');
   if (user?.role !== 'STUDENT') return null;
 
@@ -58,7 +59,7 @@ export function StudentLayout() {
       </aside>
 
       <div
-        className={`mx-auto flex min-h-dvh min-w-0 w-full max-w-md flex-1 flex-col ${journal ? 'lg:max-w-7xl' : 'lg:max-w-2xl'}`}
+        className={`mx-auto flex min-h-dvh min-w-0 w-full max-w-md flex-1 flex-col ${journal || ledger ? 'lg:max-w-7xl' : 'lg:max-w-2xl'}`}
       >
         <header className="sticky top-0 z-20 flex items-center gap-3 px-4 py-3 backdrop-blur-sm">
           <Avatar name={user.name} color={user.avatarColor} size={44} />

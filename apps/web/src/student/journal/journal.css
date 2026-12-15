@@ -283,3 +283,17 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.journal-example.card-game {
+  padding: 0.25rem 1rem;
+  border: 2px solid #6fcfd4;
+}
+.journal-example summary {
+  cursor: pointer;
+  font-weight: 800;
+  line-height: 3rem;
+}
+.journal-example li,
+.journal-example p {
+  margin-block: 0.75rem;
+}

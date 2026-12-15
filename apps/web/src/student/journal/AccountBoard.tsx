@@ -65,7 +65,8 @@ function Destination({
       className={'journal-destination' + (isOver ? ' over' : '')}
     >
       <h3>
-        {sideNames[side]} <small>{side === 'debit' ? 'Entra / recibe' : 'Sale / entrega'}</small>
+        {sideNames[side]}{' '}
+        <small>{side === 'debit' ? 'Entra / recibe' : 'Sale / de dónde viene'}</small>
       </h3>
       {lines
         .filter((l) => l.side === side)
