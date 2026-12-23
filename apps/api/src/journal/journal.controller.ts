@@ -90,4 +90,19 @@ export class JournalController {
       throw new BadRequestException('Revisa el formato de los movimientos y saldos.');
     return this.journal.complete(user.sub, id, parsed.data);
   }
+
+  @Get('me/scenarios/:id/trial-balance')
+  trialBalance(@CurrentUser() user: TokenPayload, @Param('id', ParseIntPipe) id: number) {
+    return this.journal.trialBalance(user.sub, id);
+  }
+
+  @Post('me/scenarios/:id/trial-balance/complete')
+  @HttpCode(200)
+  completeTrial(
+    @CurrentUser() user: TokenPayload,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: unknown,
+  ) {
+    return this.journal.completeTrial(user.sub, id, body);
+  }
 }

@@ -24,3 +24,4 @@ export type {
   JournalScenario,
 } from './journal-types';
 export * from './ledger';
+export * from './trial-balance';

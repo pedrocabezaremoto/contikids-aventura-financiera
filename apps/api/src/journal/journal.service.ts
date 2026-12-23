@@ -1,5 +1,12 @@
 import { groupLedger, verifyLedger } from './ledger';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { calculateTrial, hideAnswers, verifyTrial } from './trial-balance';
+import { trialSubmission, type TrialDetail, type TrialResult } from '@contikids/shared';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma } from '@prisma/client';
 import {
@@ -55,7 +62,18 @@ export class JournalService {
     return Promise.all(
       scenarios.map(async ({ id, title }) => {
         const ready = await this.ready(studentId, id, this.db);
-        return { id, title, ...(ready ? { ledgerReady: true } : {}) };
+        const closed =
+          ready &&
+          (await this.db.rewardGrant.findUnique({
+            where: { studentId_key: { studentId, key: 'LEDGER:' + id } },
+            select: { id: true },
+          }));
+        return {
+          id,
+          title,
+          ...(ready ? { ledgerReady: true } : {}),
+          ...(closed ? { trialBalanceReady: true } : {}),
+        };
       }),
     );
   }
@@ -181,6 +199,46 @@ export class JournalService {
         GAME_RULES.ledgerCompletionXp,
       );
       return { correct: true, xpAwarded };
+    });
+  }
+
+  private async requireTrial(studentId: number, id: number, db: Prisma.TransactionClient) {
+    const ledger = await this.ledger(studentId, id, db);
+    if (!ledger.ready || !ledger.completed)
+      throw new ForbiddenException({
+        code: 'LEDGER_REQUIRED',
+        message: 'Completa primero las cajas T del Libro Mayor.',
+      });
+    return calculateTrial(ledger.accounts);
+  }
+
+  async trialBalance(studentId: number, id: number): Promise<TrialDetail> {
+    const { rows, summary } = await this.requireTrial(studentId, id, this.db);
+    const grant = await this.db.rewardGrant.findUnique({
+      where: { studentId_key: { studentId, key: 'TRIAL_BALANCE:' + id } },
+    });
+    return {
+      rows: grant ? rows : hideAnswers(rows),
+      completed: !!grant,
+      summary: grant ? summary : null,
+    };
+  }
+
+  async completeTrial(studentId: number, id: number, body: unknown): Promise<TrialResult> {
+    return this.db.$transaction(async (tx) => {
+      const expected = await this.requireTrial(studentId, id, tx);
+      const parsed = trialSubmission.safeParse(body);
+      if (!parsed.success)
+        throw new BadRequestException('Completa las tres casillas y revisa los totales.');
+      const issues = verifyTrial(expected, parsed.data);
+      if (issues.length) return { correct: false, issues };
+      const { xpAwarded } = await this.rewards.grant(
+        tx,
+        studentId,
+        'TRIAL_BALANCE:' + id,
+        GAME_RULES.trialBalanceCompletionXp,
+      );
+      return { correct: true, xpAwarded, summary: expected.summary, totals: expected.totals };
     });
   }
 

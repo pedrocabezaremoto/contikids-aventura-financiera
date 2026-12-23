@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   DndContext,
@@ -115,6 +115,7 @@ function Board({
   path: string;
   completed: boolean;
 }) {
+  const { id } = useParams();
   const cache = useQueryClient();
   const [focus, setFocus] = useState(accounts[0]!.accountCode);
   const [selected, select] = useState<number>();
@@ -210,7 +211,9 @@ function Board({
               ? '+' + review.data.xpAwarded + ' XP'
               : 'Tus XP ya están guardados.'}
           </Waddles>
-          <button disabled>Balance de Comprobación · Próximamente</button>
+          <Link className="btn-game mt-3" to={'/balance/' + id}>
+            Balance de Comprobación
+          </Link>
         </div>
       ) : (
         <div ref={feedback} className="ledger-guide">

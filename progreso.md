@@ -3,9 +3,33 @@
 > Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
 > Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
 
-## 2026-12-15 — Diario 3.1 y Libro Mayor 3.2 en local
+## Estado al 23 de diciembre de 2026 — Sub-fase 3.3 subida a main, pendiente de verificación visual
 
-**Estado.** Pedro aprobó la 3.2 y su publicación el 15 de diciembre. La versión anterior es la 3.1 (`e252df3`). El siguiente desarrollo es la **3.3 — Balance de Comprobación**.
+El Balance de Comprobación de «Mi puesto de limonada» (`M5_LEMONADE_WEEK`) está implementado y verificado en local. Pasaron `lint`, `typecheck`, 98/98 pruebas unitarias, 28/28 integraciones en `contikids_test` y el `build` completo. En Chrome headless a 360×740 y 1366×768 se completó el ciclo sin desplazamiento horizontal ni peticiones externas. Quedan pendientes la confirmación del despliegue y la revisión de Pedro en producción.
+
+**Pendiente para mañana a primera hora (24 de diciembre). Verificar antes de seguir.**
+
+1. Confirmar el despliegue automático en [producción](https://contikids.pedroservicios.xyz), la salud de los contenedores y el resultado de CI en GitHub Actions para el commit publicado.
+2. Revisar en escritorio y móvil (360×740) el ciclo **Diario → Mayor → Balance de Comprobación («¿Cuadra la balanza?»)** con Camila S. de `DEMO-5A`. Usar el PIN demo guardado por separado. Completar el saldo deudor de Caja con Bs. 130, el saldo deudor de Mercancía con Bs. 30 y la suma Haber de Ventas con Bs. 80. Verificar Bs. 330 por lado en sumas, Bs. 180 por lado en saldos y Bs. 60 de ganancia semanal. Comprobar la celebración y volver a entrar para confirmar que los XP se otorgan una sola vez.
+3. Obtener la confirmación definitiva de Pedro para **+40 XP** (`GAME_RULES.trialBalanceCompletionXp`). Dejar pendiente la medalla final de M5 hasta completar el módulo.
+4. Antes de cerrar la fase, trasladar los detalles históricos de infraestructura de `progreso.md` al reporte privado `reporte-servidor.md` fuera del repositorio y revisar `docs/HOJA_DE_RUTA.md`.
+5. Tras la aprobación de la 3.3, continuar con la **Fase 4 — Panel Administrativo Docente (CU-07 a CU-13)**. Mantener pendientes el contenido educativo de M2–M5, los tres ajustes visuales de la Prueba de M1, los retoques de interfaz y la Fase 5.
+
+## 2026-12-23 — 3.3 · Balance de Comprobación (CU-14)
+
+**Implementada y verificada en local, pendiente de aprobación de Pedro.** Sin commit, push ni despliegue. Siguiente paso tras la aprobación de la 3.3 — Fase 4, Panel Docente.
+
+En «Mi puesto de limonada», el mapa y el Mayor llevan a `/balance/:id`. Tanto la consulta como el cierre exigen el Mayor completado por el mismo alumno en ese escenario, incluso en demo. El servidor usa los asientos aprobados, comprueba las tres casillas y los cuatro totales y señala la cuenta y la columna que necesitan revisión. El primer cierre otorga **40 XP provisionales** mediante `GAME_RULES.trialBalanceCompletionXp`, sin medalla final de M5. El repaso muestra el ejercicio resuelto.
+
+**Prueba manual.** Con el perfil avanzado de DEMO-5A, completar Diario y Mayor. En «¿Cuadra la balanza?» indicar Bs. 130 en el saldo deudor de Caja, Bs. 30 en el de Mercancía y Bs. 80 en la suma Haber de Ventas. Comprobar Bs. 330 por lado en sumas y Bs. 180 por lado en saldos. Préstamos queda sin saldo. Ventas menos gastos da Bs. 60 de ganancia.
+
+**Verificación local.** Pasaron lint, typecheck, build y 98 unitarias (24 compartidas, 69 API y 5 web). Pasaron las 28 integraciones en `contikids_test` tras repetir sin el build concurrente por un tiempo de espera agotado en la siembra demo. Se cubrieron permisos, intentos fallidos, diferencias compensadas y cierres simultáneos con un solo premio. En Chrome a 360×740 y 1366×768 se recorrió el bloqueo previo, los seis asientos, las cuentas T, el Balance, la corrección y el repaso desde el mapa. Teclado de al menos 48×48 px, sin desplazamiento horizontal ni solicitudes externas. En móvil se activó la preferencia de movimiento reducido. Se verificaron también la carga, el estado vacío, el error y el reintento con respuestas simuladas en ambos tamaños.
+
+## 2026-12-15 — Diario 3.1 y Libro Mayor 3.2 en producción
+
+**Cierre del 14 de diciembre, 11:38 p. m. de Venezuela.** El webhook completó el despliegue de `99a844d` en [producción](https://contikids.pedroservicios.xyz) a las 11:22 p. m. de Venezuela (15 de diciembre, 04:22 en Berlín). La API confirmó conexión con la base de datos. El commit anterior fue `e252df3`.
+
+**Próxima sesión.** Implementar únicamente la **3.3 — Balance de Comprobación**. Leer la [hoja de ruta y el prompt de inicio](docs/HOJA_DE_RUTA.md) y el [plan del simulador](docs/FASE3_PLAN.md). Dejar los cambios locales para revisión de Pedro, sin commit, push ni despliegue. Después del Balance corresponde la Fase 4, Panel Docente.
 
 **Libro Diario.** Haber indica «Sale / de dónde viene». La tarjeta desplegable «Ver ejemplo» explica paso a paso la venta de una pulsera sin enviar intentos ni otorgar premios. Se actualizaron las seis pistas de la semana y los seis mensajes de error. La migración `20261215090000_lemonade_hints` actualiza las pistas en escenarios ya creados al desplegar, sin repetir el seed.
 
@@ -357,7 +381,7 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
 - Un commit por fase (Conventional Commits).
 - Al terminar cada fase: resumen + cómo probarla.
 - **No avanzar de fase sin el OK de Pedro.**
-- **Al cerrar cada fase: commit Y push** (autorizado de forma general por Pedro), porque otro Claude revisa el código desde GitHub. Con el webhook activo, **cada push a `main` despliega solo**.
+- **Para la 3.3, esperar el OK de Pedro antes del commit y push.** Para las demás fases se mantiene la autorización general de publicación, porque otro Claude revisa el código desde GitHub. Con el webhook activo, **cada push a `main` despliega solo**.
 - Antes de cada push: `git ls-files` → que no aparezca `files-htmlsANDother/`, `.env`, llaves ni PDFs con cédulas.
 - Repo público: nada de cédulas, `.env`, llaves, secretos ni datos reales de niños.
 - No se modifican los YAML existentes de Traefik, EasyPanel, PM2 de otras apps ni el Postgres del host: solo se agregan cosas nuevas.
@@ -377,7 +401,7 @@ Nada de Contikids escucha en `0.0.0.0`. Ojo: `pnpm dev:api` y la api de producci
 - [x] **Fase 0.5 — Despliegue** (2026-11-18): en vivo, con auto-deploy por webhook probado.
 - [x] **Fase 1 — Acceso** (2026-11-18): en vivo y probada.
 - [x] **Fase 2 — Estudiante** (2026-11-30). Sub-fases 2.1–2.6 cerradas y publicadas en `main` hasta `385c118`.
-- [ ] Fase 3 — Simulador contable. Libro Diario validado en producción (`e252df3`), Libro Mayor implementado, verificado en local y aprobado por Pedro. Siguiente entrega en la 3.3 — Balance de Comprobación.
+- [ ] Fase 3 — Simulador contable. Diario y Mayor en producción (`99a844d`). 3.3 — Balance de Comprobación implementada y verificada en local, pendiente de aprobación de Pedro.
 - [ ] Fase 4 — Docente (KPIs, CRUD alumnos, progreso, tiempos, reportes).
 - [ ] Fase 5 — Pulido (PWA offline, sonidos, modo oscuro, pruebas 360px).
 

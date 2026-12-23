@@ -135,6 +135,13 @@ export function MapPage() {
             Libro Mayor · Las cajas T
           </Link>
         ))}
+      {scenarios.data
+        ?.filter((s) => s.trialBalanceReady)
+        .map((s) => (
+          <Link className="btn-game self-center" key={s.id} to={'/balance/' + s.id}>
+            Balance de Comprobación
+          </Link>
+        ))}
       {scenarios.isError && <QueryError onRetry={() => void scenarios.refetch()} />}
       {hint && <Waddles mood="oops">{hint}</Waddles>}
       <div

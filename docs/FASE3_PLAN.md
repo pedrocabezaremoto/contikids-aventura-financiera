@@ -1,6 +1,6 @@
 # Fase 3 — Simulador contable
 
-Plan y montos aprobados por Pedro el 2 de diciembre de 2026. El simulador de M4–M5 (CU-14) sigue el [§11 del contexto técnico](CONTIKIDS_CONTEXTO_LLM.md). La próxima entrega comprende únicamente la 3.1. El mockup aprobado del Diario, `libro_diario_propuesta.html`, sigue pendiente de incorporación en `docs/design-refs/`.
+Plan y montos aprobados por Pedro el 2 de diciembre de 2026. El simulador de M4–M5 (CU-14) sigue el [§11 del contexto técnico](CONTIKIDS_CONTEXTO_LLM.md). Diario y Mayor están en producción desde `99a844d`. La próxima entrega comprende únicamente la [3.3](HOJA_DE_RUTA.md#33--balance-de-comprobación). El mockup aprobado del Diario, `libro_diario_propuesta.html`, sigue pendiente de incorporación en `docs/design-refs/`.
 
 ## 3.1 — Libro Diario
 
@@ -8,7 +8,7 @@ El alumno lee la operación y la pista opcional de Waddles, arrastra fichas de c
 
 Al pulsar **Revisar asiento**, el cliente envía las líneas a `POST /api/v1/exercises/:id/journal-attempts`. El backend identifica al alumno autenticado, comprueba el acceso al escenario y valida cuentas, lados e importes contra la solución. Cada revisión se guarda en `JournalAttempt`. Ante un error, Waddles explica el primero y permite corregir. Un acierto registra en una transacción el asiento y sus líneas. La unicidad de `JournalEntry` por alumno y ejercicio debe impedir que reintentos o envíos concurrentes dupliquen líneas o premios. La tabla del Diario muestra número, día, cuenta, Debe, Haber y glosa.
 
-**Acceso de demostración en producción.** Mientras se preparan M2 y M3, se propone autorizar explícitamente en el servidor a un perfil avanzado de DEMO-5A para el escenario `M5_LEMONADE_WEEK`. El permiso será revocable e independiente del progreso académico. La interfaz mostrará la entrada al simulador al alumno habilitado. El backend aplicará la misma autorización a lecturas y envíos, incluso mediante URL directa. Verificar acceso con el perfil elegido y rechazo con un docente y con un alumno que aún no haya desbloqueado M5. Paola V. seguirá disponible para demostrar M1 desde cero.
+**Acceso de demostración en producción.** Mientras se preparan M2 y M3, el servidor autoriza explícitamente a un perfil avanzado de DEMO-5A para el escenario `M5_LEMONADE_WEEK`. El permiso será revocable e independiente del progreso académico. La interfaz mostrará la entrada al simulador al alumno habilitado. El backend aplicará la misma autorización a lecturas y envíos, incluso mediante URL directa. Verificar acceso con el perfil elegido y rechazo con un docente y con un alumno que aún no haya desbloqueado M5. Paola V. seguirá disponible para demostrar M1 desde cero.
 
 **Aceptación.** Enviar un asiento cuadrado con cuentas equivocadas: la balanza queda nivelada, el backend registra el intento fallido y devuelve una pista, y el Diario sigue intacto. Corregirlo y repetir el envío debe dejar un único asiento con sus líneas. Ejecutar lint, typecheck y pruebas de integración en `contikids_test`. Verificar visualmente el flujo a 360×740, incluido el acceso demo, ambos métodos de selección y el teclado.
 
@@ -18,7 +18,7 @@ El alumno selecciona un renglón del Diario, lo lleva a la cuenta T y al lado co
 
 ## 3.3 — Balance de Comprobación
 
-Con las mismas líneas, agrupar por cuenta las sumas Debe/Haber y los saldos deudor/acreedor. El alumno completa dos o tres celdas vacías. La revisión identifica la fila que debe corregir. Al completar el desafío, se equilibran los totales, se concede la medalla y se muestra la ganancia semanal.
+Exigir el cierre del Mayor del alumno en este escenario tanto al consultar como al validar el Balance. Con las mismas líneas, agrupar por cuenta las sumas Debe/Haber y los saldos deudor/acreedor. El alumno completa dos o tres celdas vacías. La revisión identifica la fila que debe corregir. Al completar el desafío, se equilibran los totales, se concede la medalla y se muestra la ganancia semanal.
 
 ## Diseño por pantalla
 

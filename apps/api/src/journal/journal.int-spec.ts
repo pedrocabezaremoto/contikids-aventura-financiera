@@ -1,4 +1,10 @@
-import { GAME_RULES, ledgerDetail, ledgerResult } from '@contikids/shared';
+import {
+  GAME_RULES,
+  trialDetail,
+  trialResult,
+  ledgerDetail,
+  ledgerResult,
+} from '@contikids/shared';
 import type { JournalDetail } from '@contikids/shared';
 import { randomUUID } from 'node:crypto';
 import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
@@ -248,5 +254,100 @@ it('protege el Mayor, ignora intentos y valida los doce traslados y seis saldos 
   expect(await (await request(path)).json()).toMatchObject({ completed: true });
   expect((await db.student.findUniqueOrThrow({ where: { id: studentId } })).xp).toBe(
     6 * GAME_RULES.journalEntryXp + GAME_RULES.ledgerCompletionXp,
+  );
+});
+
+it('exige el Mayor incluso en demo, revisa el Balance y premia un único cierre concurrente', async () => {
+  const base = '/me/scenarios/' + scenarioId;
+  const path = base + '/trial-balance';
+  const cells = [
+    { accountCode: '1.1', column: 'debitBalance', amount: 130 },
+    { accountCode: '1.3', column: 'debitBalance', amount: 30 },
+    { accountCode: '4.1', column: 'sumCredit', amount: 80 },
+  ];
+  const totals = {
+    totalSumDebit: 330,
+    totalSumCredit: 330,
+    totalDebitBalance: 180,
+    totalCreditBalance: 180,
+  };
+  const valid = { cells, totals };
+  const post = (body: unknown, auth = token) => request(path + '/complete', auth, body);
+  await request(review(), token, { lines: wrong });
+  for (const ex of await db.practiceExercise.findMany({ where: { scenarioId } }))
+    await request('/exercises/' + ex.id + '/journal-attempts', token, { lines: ex.solution });
+  for (const response of [await request(path), await post(valid)]) {
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: 'LEDGER_REQUIRED' });
+  }
+  const ledger = ledgerDetail.parse(await (await request(base + '/ledger')).json());
+  await request(base + '/ledger/complete', token, {
+    movements: ledger.accounts.flatMap((a) =>
+      a.movements.map(({ lineId, accountCode, side }) => ({ lineId, accountCode, side })),
+    ),
+    balances: ledger.accounts.map(({ accountCode, balanceSide }) => ({ accountCode, balanceSide })),
+  });
+  for (const auth of [otherToken, teacherToken]) {
+    expect((await request(path, auth)).status).toBe(403);
+    expect((await post(valid, auth)).status).toBe(403);
+  }
+  const get = async () => trialDetail.parse(await (await request(path)).json());
+  const initial = await get();
+  expect(initial.summary).toBeNull();
+  expect(
+    initial.rows.map((r) => [
+      r.accountCode,
+      r.sumDebit,
+      r.sumCredit,
+      r.debitBalance,
+      r.creditBalance,
+    ]),
+  ).toEqual([
+    ['1.1', 230, 100, null, 0],
+    ['1.3', 30, 0, null, 0],
+    ['2.1', 50, 50, 0, 0],
+    ['3.1', 0, 100, 0, 100],
+    ['4.1', 0, null, 0, 80],
+    ['5.1', 20, 0, 20, 0],
+  ]);
+  expect((await post({ cells: [], totals })).status).toBe(400);
+  const submit = async (body: unknown) => trialResult.parse(await (await post(body)).json());
+  expect(await submit({ cells: [cells[0], cells[0], cells[2]], totals })).toMatchObject({
+    correct: false,
+  });
+  expect(
+    await submit({
+      cells: cells.map((c, i) => ({ ...c, amount: c.amount + [1, -1, 0][i]! })),
+      totals,
+    }),
+  ).toMatchObject({
+    correct: false,
+    issues: [
+      { accountCode: '1.1', column: 'debitBalance' },
+      { accountCode: '1.3', column: 'debitBalance' },
+    ],
+  });
+  for (const key of Object.keys(totals))
+    expect(await submit({ cells, totals: { ...totals, [key]: 0 } })).toMatchObject({
+      correct: false,
+      issues: [{ accountCode: null }],
+    });
+  expect(await db.rewardGrant.count()).toBe(7);
+  const summary = { sales: 80, expenses: 20, profit: 60 };
+  const success = { correct: true, summary, totals, xpAwarded: 0 };
+  expect(await Promise.all([submit(valid), submit(valid)])).toEqual(
+    expect.arrayContaining([
+      success,
+      { ...success, xpAwarded: GAME_RULES.trialBalanceCompletionXp },
+    ]),
+  );
+  expect(await submit(valid)).toEqual(success);
+  expect(await get()).toMatchObject({ completed: true, summary });
+  expect(await db.rewardGrant.count()).toBe(8);
+  expect(await db.studentBadge.count()).toBe(0);
+  expect((await db.student.findUniqueOrThrow({ where: { id: studentId } })).xp).toBe(
+    6 * GAME_RULES.journalEntryXp +
+      GAME_RULES.ledgerCompletionXp +
+      GAME_RULES.trialBalanceCompletionXp,
   );
 });

@@ -14,6 +14,7 @@ export interface JournalExercise {
 
 export interface JournalScenario {
   ledgerReady?: boolean;
+  trialBalanceReady?: boolean;
   id: number;
   title: string;
 }

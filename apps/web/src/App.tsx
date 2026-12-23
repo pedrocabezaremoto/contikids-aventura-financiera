@@ -16,6 +16,7 @@ import { ModulePage } from './student/ModulePage';
 import { StudentLayout } from './student/StudentLayout';
 import { ProfilePage, RewardsPage } from './student/Tabs';
 
+const TrialBalancePage = lazy(() => import('./student/journal/TrialBalancePage'));
 const LedgerPage = lazy(() => import('./student/journal/LedgerPage'));
 const JournalPage = lazy(() =>
   import('./student/journal/JournalPage').then((m) => ({ default: m.JournalPage })),
@@ -52,6 +53,14 @@ export function App() {
                 element={
                   <Suspense fallback={<p>Cargando el Mayor…</p>}>
                     <LedgerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/balance/:id"
+                element={
+                  <Suspense fallback={<p>Cargando el Balance…</p>}>
+                    <TrialBalancePage />
                   </Suspense>
                 }
               />
