@@ -1,35 +1,32 @@
 # CONTIKIDS — Progreso
 
-> Leer esto al empezar cada sesión. Fuente de verdad técnica: `docs/CONTIKIDS_CONTEXTO_LLM.md` (v1.3).
-> Puertos y recursos del servidor: `/root/reporte-servidor.md` (fuera del repo).
+## 24 de diciembre de 2026 — Fase 3 completada y validada en producción en escritorio
 
-## Estado al 23 de diciembre de 2026 — Sub-fase 3.3 subida a main, pendiente de verificación visual
+Pedro completó la revisión manual en [producción](https://contikids.pedroservicios.xyz) con el perfil demo avanzado. Las tres subfases están implementadas, publicadas en `main` y desplegadas. El commit `99a844d` reúne Diario y Mayor. El commit `6b174f5` incorpora el Balance y completa el ciclo de «Mi puesto de limonada» (`M5_LEMONADE_WEEK`).
 
-El Balance de Comprobación de «Mi puesto de limonada» (`M5_LEMONADE_WEEK`) está implementado y verificado en local. Pasaron `lint`, `typecheck`, 98/98 pruebas unitarias, 28/28 integraciones en `contikids_test` y el `build` completo. En Chrome headless a 360×740 y 1366×768 se completó el ciclo sin desplazamiento horizontal ni peticiones externas. Quedan pendientes la confirmación del despliegue y la revisión de Pedro en producción.
+| Subfase | Resultado observado en escritorio | Premio único |
+| --- | --- | --- |
+| 3.1 · Libro Diario | 6 operaciones y 12 filas. Debe y Haber sumaron Bs. 330,00 cada uno. Funcionó el teclado numérico. Waddles guio la corrección de un asiento cuadrado con cuentas equivocadas y de otro descuadrado. | +10 XP por asiento correcto |
+| 3.2 · Libro Mayor «Las cajas T» | 12/12 renglones en 6 cuentas T. La cuenta 2.1 Préstamos por pagar quedó «Sin saldo». El Balance permaneció bloqueado hasta cerrar el Mayor, incluso en demo. | +30 XP |
+| 3.3 · Balance «¿Cuadra la balanza?» | Sumas de Bs. 330,00 por lado, saldos de Bs. 180,00 por lado y ganancia semanal de Bs. 60,00. Tras el cierre se puede repasar en modo de solo lectura. Los tres accesos aparecen en `/mapa`. | +40 XP |
 
-**Pendiente para mañana a primera hora (24 de diciembre). Verificar antes de seguir.**
+**Recompensa aprobada.** Pedro confirmó los +40 XP de `GAME_RULES.trialBalanceCompletionXp`. El repaso no duplica el premio. La medalla final de M5 queda pendiente hasta completar el módulo.
 
-1. Confirmar el despliegue automático en [producción](https://contikids.pedroservicios.xyz), la salud de los contenedores y el resultado de CI en GitHub Actions para el commit publicado.
-2. Revisar en escritorio y móvil (360×740) el ciclo **Diario → Mayor → Balance de Comprobación («¿Cuadra la balanza?»)** con Camila S. de `DEMO-5A`. Usar el PIN demo guardado por separado. Completar el saldo deudor de Caja con Bs. 130, el saldo deudor de Mercancía con Bs. 30 y la suma Haber de Ventas con Bs. 80. Verificar Bs. 330 por lado en sumas, Bs. 180 por lado en saldos y Bs. 60 de ganancia semanal. Comprobar la celebración y volver a entrar para confirmar que los XP se otorgan una sola vez.
-3. Obtener la confirmación definitiva de Pedro para **+40 XP** (`GAME_RULES.trialBalanceCompletionXp`). Dejar pendiente la medalla final de M5 hasta completar el módulo.
-4. Antes de cerrar la fase, trasladar los detalles históricos de infraestructura de `progreso.md` al reporte privado `reporte-servidor.md` fuera del repositorio y revisar `docs/HOJA_DE_RUTA.md`.
-5. Tras la aprobación de la 3.3, continuar con la **Fase 4 — Panel Administrativo Docente (CU-07 a CU-13)**. Mantener pendientes el contenido educativo de M2–M5, los tres ajustes visuales de la Prueba de M1, los retoques de interfaz y la Fase 5.
+**Verificación local de `6b174f5`.** Pasaron lint, typecheck, 98/98 unitarias (24 compartidas, 69 API y 5 web), 28/28 integraciones en `contikids_test` y el build completo. La integración se repitió sin el build concurrente tras agotarse el tiempo de la siembra demo. Se comprobaron permisos, errores compensados y cierres simultáneos. Chrome headless recorrió el ciclo a 360×740 y 1366×768 sin desplazamiento horizontal ni solicitudes externas. Se verificaron el teclado de al menos 48×48 px, el movimiento reducido en móvil, la carga, el estado vacío, el error y el reintento.
 
-## 2026-12-23 — 3.3 · Balance de Comprobación (CU-14)
+**Pendientes de revisión.** Probar en un teléfono Android real a 360×740 y confirmar el resultado de [GitHub Actions](https://github.com/pedrocabezaremoto/contikids-aventura-financiera/actions) para `6b174f5`. Ambas comprobaciones quedan a cargo de Pedro.
 
-**Implementada y verificada en local, pendiente de aprobación de Pedro.** Sin commit, push ni despliegue. Siguiente paso tras la aprobación de la 3.3 — Fase 4, Panel Docente.
+**Siguiente fase, aún sin iniciar.** Panel Administrativo Docente (CU-07 a CU-13). Consultar la [hoja de ruta y guía de relevo](docs/HOJA_DE_RUTA.md), el [plan del simulador](docs/FASE3_PLAN.md) y el [contexto técnico](docs/CONTIKIDS_CONTEXTO_LLM.md).
 
-En «Mi puesto de limonada», el mapa y el Mayor llevan a `/balance/:id`. Tanto la consulta como el cierre exigen el Mayor completado por el mismo alumno en ese escenario, incluso en demo. El servidor usa los asientos aprobados, comprueba las tres casillas y los cuatro totales y señala la cuenta y la columna que necesitan revisión. El primer cierre otorga **40 XP provisionales** mediante `GAME_RULES.trialBalanceCompletionXp`, sin medalla final de M5. El repaso muestra el ejercicio resuelto.
+---
 
-**Prueba manual.** Con el perfil avanzado de DEMO-5A, completar Diario y Mayor. En «¿Cuadra la balanza?» indicar Bs. 130 en el saldo deudor de Caja, Bs. 30 en el de Mercancía y Bs. 80 en la suma Haber de Ventas. Comprobar Bs. 330 por lado en sumas y Bs. 180 por lado en saldos. Préstamos queda sin saldo. Ventas menos gastos da Bs. 60 de ganancia.
-
-**Verificación local.** Pasaron lint, typecheck, build y 98 unitarias (24 compartidas, 69 API y 5 web). Pasaron las 28 integraciones en `contikids_test` tras repetir sin el build concurrente por un tiempo de espera agotado en la siembra demo. Se cubrieron permisos, intentos fallidos, diferencias compensadas y cierres simultáneos con un solo premio. En Chrome a 360×740 y 1366×768 se recorrió el bloqueo previo, los seis asientos, las cuentas T, el Balance, la corrección y el repaso desde el mapa. Teclado de al menos 48×48 px, sin desplazamiento horizontal ni solicitudes externas. En móvil se activó la preferencia de movimiento reducido. Se verificaron también la carga, el estado vacío, el error y el reintento con respuestas simuladas en ambos tamaños.
+Las entradas siguientes conservan el historial. Las tareas y decisiones pendientes en cada fecha corresponden a ese momento.
 
 ## 2026-12-15 — Diario 3.1 y Libro Mayor 3.2 en producción
 
 **Cierre del 14 de diciembre, 11:38 p. m. de Venezuela.** El webhook completó el despliegue de `99a844d` en [producción](https://contikids.pedroservicios.xyz) a las 11:22 p. m. de Venezuela (15 de diciembre, 04:22 en Berlín). La API confirmó conexión con la base de datos. El commit anterior fue `e252df3`.
 
-**Próxima sesión.** Implementar únicamente la **3.3 — Balance de Comprobación**. Leer la [hoja de ruta y el prompt de inicio](docs/HOJA_DE_RUTA.md) y el [plan del simulador](docs/FASE3_PLAN.md). Dejar los cambios locales para revisión de Pedro, sin commit, push ni despliegue. Después del Balance corresponde la Fase 4, Panel Docente.
+**Plan registrado el 15 de diciembre (ya ejecutado).** Implementar únicamente la **3.3 — Balance de Comprobación**. Leer la [hoja de ruta](docs/HOJA_DE_RUTA.md) y el [plan del simulador](docs/FASE3_PLAN.md). Dejar los cambios locales para revisión de Pedro, sin commit, push ni despliegue. Después del Balance corresponde la Fase 4, Panel Docente.
 
 **Libro Diario.** Haber indica «Sale / de dónde viene». La tarjeta desplegable «Ver ejemplo» explica paso a paso la venta de una pulsera sin enviar intentos ni otorgar premios. Se actualizaron las seis pistas de la semana y los seis mensajes de error. La migración `20261215090000_lemonade_hints` actualiza las pistas en escenarios ya creados al desplegar, sin repetir el seed.
 
@@ -79,7 +76,7 @@ La próxima sesión se dedica a la **3.2 — Libro Mayor en cuentas T**. La 3.3 
 - El servidor rechazó un asiento cuadrado con cuentas equivocadas. Guardó `WRONG_ACCOUNT` en `JournalAttempt`, devolvió la pista de Waddles y dejó el Diario vacío. Dos correcciones simultáneas y una repetición posterior dejaron un asiento, dos líneas y un premio. También se probaron el permiso revocado, el acceso académico, el alumno bloqueado y el docente.
 - Pasaron lint, typecheck, el build completo y la compilación del seed. Pasaron 24 unitarias de shared, 5 de web, 68 de API y 26 de integración. Las integraciones y las comprobaciones visuales con BD usaron exclusivamente `contikids_test`.
 - Chrome probó el build en 360×740 y 1366×768 con la API local. En ambos tamaños se verificaron arrastre con dnd-kit, selección por ficha y destino, pista, teclado, balanza nivelada con error, corrección y tabla. La semana acabó con seis asientos, doce líneas, seis premios y Bs. 330 por lado. Se probaron en móvil carga, vacío y error con reintento. Los controles midieron al menos 48 × 48 px, el documento tuvo cero desbordamientos horizontales y la página hizo cero solicitudes a otros orígenes.
-- Se guardaron 13 capturas en `node_modules/.cache/journal31/`, fuera del índice. En Git solo está la plantilla `.env.example`. La publicación posterior corresponde al commit `e252df3`.
+- Se guardaron 13 capturas fuera del índice. La publicación posterior corresponde al commit `e252df3`.
 
 **Siguiente paso de desarrollo.** Sub-fase 3.2 — Libro Mayor en cuentas T, según el [plan aprobado](docs/FASE3_PLAN.md).
 
@@ -188,8 +185,8 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
 **Dónde quedamos:** la **2.1 (mapa de islas + base de la Fase 2)** está **cerrada**: desplegada y **probada en el navegador por Pedro** (mapa, zoom a M1, Recompensas, Perfil y Salir: todo bien). **Alumno demo de prueba: Andrés M. (`DEMO-5A`, id 4)**, con un PIN que le puso Pedro (el PIN no se guarda en el repo; los otros 5 alumnos conservan sus PIN originales). **Próximo paso: 2.2 Lección, SOLO con el OK de Pedro; todavía no se empezó.** Antes de seguir, leer `docs/FASE2_PLAN.md` completo (§5 = decisiones de Pedro). **No avanzar a la 2.2 sin el OK de Pedro.**
 - **Cambio de orden aprobado por Pedro:** la BD `contikids_test` y el candado de las pruebas se adelantaron de la 2.2 a la 2.1 y se hicieron **antes** de la migración. Twemoji sigue en la 2.2. Plan actualizado.
 - **Hecho en la 2.1:**
-  1. **`contikids_test`** creada en el mismo contenedor `contikids-postgres`. Pruebas de integración: `pnpm --filter @contikids/api test:int` (archivos `*.int-spec.ts`); leen solo `TEST_DATABASE_URL` (en el `.env` del VPS; plantilla en `.env.example`). **Candado** en `apps/api/src/testing/`: `globalSetup` cancela si la BD no es exactamente `contikids_test`, si falta la variable o si coincide con `DATABASE_URL`; confirma con `current_database()` y `truncateAll` revisa la BD antes de cada `TRUNCATE`. Probado a mano: con la URL de producción cancela. `pnpm test` = solo unitarias (sin BD). CI con servicio `postgres:16-alpine`.
-  2. **Migración v1.3** `20261120120000_game_v1_3` (aditiva): `AttemptAnswer.tryNumber`, `Attempt.stars`, `SubmoduleProgress.bestStars`, `AnswerOption.order` (relleno con `ROW_NUMBER()` por pregunta) y tabla `RewardGrant`. Probada antes sobre una copia con los datos reales. **Respaldo de producción previo:** `/root/backups/contikids-pre-v1.3-20261120-0246.sql` (chmod 600, fuera del repo). §8 del contexto → **v1.3** (schema + historial). El seed ahora hace `upsert` de las opciones por `(pregunta, order)`.
+  1. **`contikids_test`** creada para las integraciones. Pruebas de integración: `pnpm --filter @contikids/api test:int` (archivos `*.int-spec.ts`); leen solo `TEST_DATABASE_URL`. **Candado** en `apps/api/src/testing/`: `globalSetup` cancela si la BD no es exactamente `contikids_test`, si falta la variable o si coincide con `DATABASE_URL`; confirma con `current_database()` y `truncateAll` revisa la BD antes de cada `TRUNCATE`. Probado a mano: con la URL de producción cancela. `pnpm test` = solo unitarias (sin BD). CI con servicio `postgres:16-alpine`.
+  2. **Migración v1.3** `20261120120000_game_v1_3` (aditiva): `AttemptAnswer.tryNumber`, `Attempt.stars`, `SubmoduleProgress.bestStars`, `AnswerOption.order` (relleno con `ROW_NUMBER()` por pregunta) y tabla `RewardGrant`. Se probó sobre una copia antes de publicar. §8 del contexto → **v1.3** (schema + historial). El seed ahora hace `upsert` de las opciones por `(pregunta, order)`.
   3. **`packages/shared/src/game-rules.ts`**: todos los valores del juego (1/0,5/0, XP 20/30/50, +1 moneda por acierto, bono 5, estrellas, % del módulo, tope 600 s). La api ahora **depende de `@contikids/shared`**: el Dockerfile de la api compila shared antes; en local/CI hace falta `pnpm --filter @contikids/shared build` (o `pnpm build`) antes de typecheck/tests de la api. Los tipos del mapa (`MapData`, `ModuleDetail`…) también están en shared.
   4. **Rate limit para el aula** (`apps/api/src/rate-limit/`, números en `rate-limits.ts`): login de alumno **por alumno** (10/min) + por IP 200/min; perfiles **por sección** (60/min) + por IP 200/min; rutas autenticadas **por usuario** (120/min, un contador para todas sus rutas); resto por IP 2000/min; login docente por IP (10/min). Tests: 40 alumnos distintos desde la misma IP pasan; el 11.º intento al mismo alumno → 429.
   5. **API:** `GET /me/map` y `GET /modules/:ref` (id o código `M1`; módulo cerrado → 403 `CONTENT_LOCKED`; docente → 403). `computeMap` es una función pura (tests). Se quitó `GET /student/home`.
@@ -210,7 +207,7 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
 
 **Dónde quedamos:** la **Fase 1 — Acceso** está en vivo y probada en https://contikids.pedroservicios.xyz (commit `f3bbae9`).
 - La Fase 2 **NO se empieza sin el OK de Pedro**.
-- La limpieza del VPS y el cierre del puerto quedaron **para después** (decisión de Pedro); el plan sigue abajo y en `/root/reporte-limpieza.md`.
+
 - Las credenciales demo se dan **solo por chat**, nunca en el repo.
 
 ### ✅ Fase 1 — Acceso (2026-11-18)
@@ -234,7 +231,7 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
     - logins con 10/min;
     - lista de perfiles con 30/min;
     - el health no tiene límite.
-    - `trust proxy` toma la IP real del cliente detrás de Traefik + Nginx.
+
   - Tests Jest: 14 en total. 6 de login de estudiante (PIN correcto, incorrecto, bloqueo, bloqueo vigente, bloqueo vencido, perfil inexistente), 6 del guard por rol y 2 del health.
   - `@nestjs/jwt` se quedó en la **v11**: la v12 es solo ESM y no carga en una API CommonJS.
 - **Web (React):**
@@ -258,15 +255,9 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
 - Revisar los emojis de los botones de bienvenida (en dispositivos sin fuente de emojis se ven como cuadros). → **Se arregla en la 2.2 con Twemoji** (decisión de Pedro).
 - Comparar con la referencia `ContiKids · Pantallas de inicio de sesión.html` (panel teal con el logo a la izquierda en desktop).
 
-## 🗓️ Plan pendiente (pospuesto por Pedro) — cada paso con su OK
-> Pausa decidida por Pedro el 2026-11-18. Lo que tiene nombres de proyectos ajenos o detalles de seguridad del servidor está en `/root/reporte-limpieza.md` (privado, fuera del repo).
+### Plan histórico del 18 de noviembre de 2026
 
-1. **Limpieza del VPS** (decisiones de Pedro, detalle en `/root/reporte-limpieza.md`):
-   - Borrar las carpetas viejas ya decididas, respaldando antes en GitHub lo que falte.
-   - Una carpeta se decide mañana (respaldar o borrar directo).
-   - Confirmar las propuestas de disco: caché de npm (3.9 GB), `git gc` en `/root/.git` (895 MB), logs rotados y límite `SystemMaxUse=200M` en journald.
-2. **Seguridad del servidor:** una tarea de endurecimiento de puertos (detalle en `/root/reporte-limpieza.md`).
-3. **Fase 1 — Acceso:**
+1. **Fase 1 — Acceso**
    - Primero:
      - §8 del contexto a **v1.2** con claves únicas en `Lesson(moduleId, order)`, `Quiz(moduleId, type)`, `Question(quizId, order)` y `ContentBlock(lessonId, order)`;
      - nueva migración;
@@ -275,65 +266,10 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
    - **Modo claro por defecto.** El modo oscuro solo se activa si el niño lo elige en Ajustes, nunca automático. Hoy `apps/web/src/styles/index.css` usa `prefers-color-scheme: dark` y hay que cambiarlo a una clase/atributo que se active desde Ajustes.
 
 ### ✅ Mantenimiento antes de la Fase 1 (2026-11-18)
-- **Disco: 83 % → 72 %.**
-  - Hecho: `pnpm store prune` (−1.8 GB), `journalctl --vacuum-size=200M` (−3.8 GB), `apt-get clean` (−0.3 GB) y vaciar la caché de build de Contikids (−6.3 GB).
-  - Sin tocar nada de otras apps. El volumen huérfano `fresh-service-digital_fresh_db` es de Fresh: **no se borró**.
-  - Propuestas para Pedro: caché de npm (3.9 GB), objetos sueltos de `/root/.git` (895 MB), logs rotados y límite de journald (detalle en `/root/reporte-limpieza.md`).
-- **Imagen de la api: 697 MB → 271 MB** (commit `aede2c2`).
-  - Runtime con `pnpm deploy --prod` sobre `alpine:3.24` + el binario de Node 22 de `node:22-alpine`.
-  - Sin CLI de Prisma, sin WASM/edge de Prisma, sin tipos, source maps ni docs. `node_modules`: 339 → 57 MB.
-- **Nuevo servicio `migrate`** (imagen `contikids-migrate`: el runtime más el CLI de Prisma en `/opt/prisma-cli`).
-  - Corre `prisma migrate deploy` y termina. La api arranca solo si termina bien (`service_completed_successfully`).
-  - La api ya no migra al arrancar.
-- **Deploy inteligente** (`deploy.sh`):
-  - Compara contra el último commit desplegado con éxito (`/root/logs/contikids-last-deploy`). Si solo cambiaron `*.md`, `docs/**` o `progreso.md` → `📝 solo docs, sin rebuild`.
-  - `FORCE_REBUILD=1 ./deploy.sh` fuerza el rebuild.
-  - Probado con `74971dd`: tardó 2 s, no reinició contenedores, health OK y las 4 páginas igual.
-- **Limpieza de caché:** `--max-used-space` no recorta nada con el almacén de containerd, así que `deploy.sh` ahora corre `docker builder prune -af` tras cada deploy exitoso.
-  - ⚠️ Esto vacía toda la caché de build sin uso del host. Hoy solo Contikids construye imágenes aquí.
-  - El precio: cada rebuild vuelve a bajar los paquetes (~1 min más).
-- Se quitó el script raíz `"deploy"` del `package.json`: chocaba con el comando `pnpm deploy`.
-- ✅ Webhook de GitHub **activo** (2026-11-18): Pedro lo configuró y el ping llegó (✔ 200 `pong`, 03:04:55 UTC).
-- ✅ **Auto-deploy probado** con el commit `aede9a2`:
-  - push → webhook (03:07:49 UTC) → `deploy.sh` → build api (1 min 31 s) → build web (34 s) → up → health OK → sin seed (la BD ya tenía datos) → limpieza → **✅ Deploy COMPLETO** (03:10:18 UTC, ~2.5 min).
-  - Después del deploy, las 4 páginas de Pedro seguían igual (www 200, fresh 200, api 404, inmoya 200).
-- **Desde ahora, cada push a `main` despliega solo** (también los commits de Claude al cerrar cada fase).
-- Desde `aede2c2`: si un push solo cambia docs (`*.md`, `docs/**`, `progreso.md`), `deploy.sh` hace pull y **no reconstruye** (este commit es la prueba).
-- La Fase 1 **NO se empieza hasta su OK**.
+- En `aede2c2` se redujo la imagen de la API de 697 MB a 271 MB y se separó la migración del arranque. En `74971dd` se verificó la actualización de documentación sin reconstruir imágenes.
 
 ### ✅ Fase 0.5 — Despliegue (terminada y probada)
-- **En vivo:** https://contikids.pedroservicios.xyz
-  - HTTPS de Let's Encrypt (vence 2027-02-16, Traefik lo renueva solo); http → https (308).
-  - Cabecera `X-Robots-Tag: noindex, nofollow`.
-  - Health: `/api/v1/health` · Swagger: `/api/docs`.
-- **Contenedores de producción** (`docker-compose.yml`, un solo archivo para VPS y laptop):
-  - `contikids-postgres`: `postgres:16-alpine`, `127.0.0.1:5433`, 256 MB.
-  - `contikids-migrate`: imagen `contikids-migrate` (runtime + CLI de Prisma). Corre `prisma migrate deploy` y termina (queda "Exited (0)").
-  - `contikids-api`: imagen `contikids-api` (271 MB; runtime Alpine + Node 22, usuario `node`). Arranca después de `migrate`. **No se publica.** 384 MB de límite.
-  - `contikids-web`: imagen `contikids-web` (build de Vite → `nginx:alpine`), publicada en `${WEB_BIND}:${WEB_PORT}`, que en el VPS es **172.18.0.1:4400**. 64 MB.
-    - Nginx (`infra/nginx/contikids.conf`): proxy `/api` → `api:4410`, fallback SPA, gzip, cache larga en `/assets` y `noindex`.
-  - El seed se compila a `dist-seed/` dentro de la imagen de la api: `docker compose run --rm api node dist-seed/seed.js`.
-  - `pnpm db:up` ahora levanta **solo** postgres (para `pnpm dev`).
-- **Traefik** (Opción C del reporte):
-  - Archivo nuevo `/etc/easypanel/traefik/config/contikids.yaml`, copia del patrón de `inmoya.yaml`. Copia idéntica en el repo: `infra/traefik/contikids.yaml`.
-  - Rutas: `contikids.pedroservicios.xyz` → `172.18.0.1:4400`, y `/deploy-hook` (priority 100) → `172.18.0.1:4420`.
-  - Los YAML existentes quedaron **sin cambios** (verificado con md5).
-- **`deploy.sh`** (raíz del repo):
-  - flock (un deploy a la vez; el segundo espera) → `git pull --ff-only` → build api → build web (de a uno) → `docker compose up -d` → health por HTTPS → seed solo si la BD está vacía → limpieza.
-  - Antes de construir guarda las imágenes como `:previous`. Si el health falla, no borra nada y escribe el comando de rollback en el log.
-  - Limpieza: solo imágenes con la etiqueta `org.contikids.app=contikids` + caché de build acotada a 1 GB.
-  - Log: `/root/logs/contikids-deploy.log`.
-- **Webhook de auto-deploy** (`infra/webhook/webhook.mjs`, copia del patrón de Fresh, que no se tocó):
-  - Proceso PM2 **`contikids-webhook`** en **172.18.0.1:4420**. Guardado con `pm2 save`; respaldo previo en `/root/.pm2/dump.pm2.bak.*`.
-  - Verifica HMAC SHA-256 con `WEBHOOK_SECRET` del `.env`, solo acepta push a `main`, responde 202 y corre `deploy.sh` aparte.
-  - Log: `/root/logs/contikids-webhook.log`.
-  - Probado por Traefik: GET → activo; POST sin firma → 401; ping firmado → 200 `pong`; push a otra rama → ignorado.
-- **UFW:** se **agregó una regla** (no se cambió ninguna existente): `4420/tcp ALLOW 172.16.0.0/12` ("contikids webhook (solo Traefik)"). Sin ella, Traefik no alcanza al webhook del host; es el mismo patrón que el 4200 de Fresh.
-- **Las 4 páginas de Pedro, antes → después:** www 200→200 · fresh 200→200 · api 404→404 (su backend no tiene ruta `/`) · inmoya 200→200.
-- **Recursos tras el deploy:**
-  - RAM: postgres 37 MB, api 40 MB, web 5 MB; 4.3 GB disponibles.
-  - Disco al **83 %** (antes 75 %): imágenes (+1.2 GB), caché de build (~1.8 GB) y store de pnpm. ⚠️ Vigilar el 85 %.
-  - Durante un build, el swap llega a ~1.2 GB (normal: para eso se agregó). La caché queda en ~1.8 GB aunque el tope de `deploy.sh` es 1 GB, porque Docker cuenta aparte la parte en uso.
+- Se confirmó el despliegue automático con `aede9a2` y el acceso por HTTPS a [Contikids](https://contikids.pedroservicios.xyz).
 
 ### ✅ Fase 0 — Base (APROBADA)
 - **Commit `040fe62` — docs:** referencias de diseño (HTML del equipo + diagramas de casos de uso y ER).
@@ -348,28 +284,24 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
   - Seed idempotente:
     - SystemSettings, 5 módulos con medalla, M1 completo desde el prototipo (en Bs.), M2–M5 con lección placeholder.
     - Plan de cuentas 1.1–5.1 y el escenario `M5_LEMONADE_WEEK` (6 ejercicios, montos provisionales).
-    - Demo ficticia: `docente@contikids.test`, sección `DEMO-5A` y 6 alumnos.
+    - Demo ficticia con un docente, sección `DEMO-5A` y 6 alumnos.
   - `apps/web`: tokens §5 en `@theme`, `.card-game`/`.btn-game` y fuentes self-hosted (solo latín). Página de prueba con paleta, botones, `formatBs` y health.
   - CI: install → prisma validate → generate → lint → typecheck → test.
 
 ### Antes (2026-11-17)
-- Repo propio en `/root/Contikids-Project` (rama `main`, remote SSH). `/root/.gitignore` ignora `Contikids-Project/`.
-- Contexto v1.1 (`2ebdfe8`): `Section.code`, `Scenario`, `JournalAttempt`, Mayor/Balance solo con asientos correctos, `PlaySession → LearningModule`, códigos cortos, 6 operaciones, todo en Bs.
-- Servidor: 2 GB de swap (`/swapfile`, swappiness 10).
 
-### ⏳ Pendiente
+- Contexto v1.1 (`2ebdfe8`): `Section.code`, `Scenario`, `JournalAttempt`, Mayor/Balance solo con asientos correctos, `PlaySession → LearningModule`, códigos cortos, 6 operaciones, todo en Bs.
+
+### Pendientes históricos de noviembre de 2026
 **De Pedro:**
-- [x] Configurar el webhook en GitHub (hecho 2026-11-18; ping ✔). El secreto está solo en el `.env` del VPS.
+- [x] Configurar el webhook de GitHub (2026-11-18).
 - [ ] Subir `libro_diario_propuesta.html` a `docs/design-refs/`.
 - [ ] Probar la Fase 1 en el dominio con las credenciales demo (se dieron por chat).
-- [ ] Más adelante: confirmar la limpieza del VPS y las propuestas de disco (`/root/reporte-limpieza.md`). Lo que no esté completo en GitHub se respalda antes.
+
 - [x] Responder las dudas de `docs/FASE2_PLAN.md` §5 (hecho 2026-11-20). La 2.1 la empieza otra sesión.
 
 **Fase 1 (hecho):**
 - [x] §8 del contexto a **v1.2** con claves únicas + migración + seed con `upsert`.
-
-**Mejoras anotadas (sin urgencia):**
-- [ ] Desarrollo y producción comparten la misma BD (`contikids-postgres`). Si la demo necesita datos limpios, separar.
 
 **Equipo de Contenido:**
 - [ ] Lecciones de M2–M5 y revisión del contenido provisional de M1.
@@ -377,50 +309,21 @@ El alcance está en la [Sub-fase 2.6 del plan](docs/FASE2_PLAN.md#26--módulo-1-
 - [ ] Arte de las medallas (`/badges/m1..m5.webp`).
 
 ## Reglas de trabajo acordadas (desde 2026-11-18)
-- Claude codea directo en el VPS.
+
 - Un commit por fase (Conventional Commits).
 - Al terminar cada fase: resumen + cómo probarla.
 - **No avanzar de fase sin el OK de Pedro.**
-- **Para la 3.3, esperar el OK de Pedro antes del commit y push.** Para las demás fases se mantiene la autorización general de publicación, porque otro Claude revisa el código desde GitHub. Con el webhook activo, **cada push a `main` despliega solo**.
-- Antes de cada push: `git ls-files` → que no aparezca `files-htmlsANDother/`, `.env`, llaves ni PDFs con cédulas.
-- Repo público: nada de cédulas, `.env`, llaves, secretos ni datos reales de niños.
-- No se modifican los YAML existentes de Traefik, EasyPanel, PM2 de otras apps ni el Postgres del host: solo se agregan cosas nuevas.
-
-## Puertos de Contikids
-| Servicio | Desarrollo | Producción |
-|---|---|---|
-| Postgres | `127.0.0.1:5433` | `127.0.0.1:5433` (mismo contenedor) |
-| API NestJS | `127.0.0.1:4410` (`pnpm dev:api`) | no se publica (red interna del compose) |
-| Web | `127.0.0.1:5173` (`pnpm dev:web`) | `172.18.0.1:4400` (Nginx, solo Traefik) |
-| Webhook | — | `172.18.0.1:4420` (PM2 `contikids-webhook`) |
-
-Nada de Contikids escucha en `0.0.0.0`. Ojo: `pnpm dev:api` y la api de producción no chocan (la de producción no publica el 4410).
+- Cada publicación en `main` activa el despliegue automático. Este cambio documental queda en local hasta que Pedro revise el diff.
+- Revisar `git ls-files` antes de publicar. Excluir configuraciones privadas, llaves, respaldos, documentos de identidad y datos reales de menores.
 
 ## Fases (§14 del contexto)
 - [x] **Fase 0 — Base** (2026-11-18, aprobada).
 - [x] **Fase 0.5 — Despliegue** (2026-11-18): en vivo, con auto-deploy por webhook probado.
 - [x] **Fase 1 — Acceso** (2026-11-18): en vivo y probada.
 - [x] **Fase 2 — Estudiante** (2026-11-30). Sub-fases 2.1–2.6 cerradas y publicadas en `main` hasta `385c118`.
-- [ ] Fase 3 — Simulador contable. Diario y Mayor en producción (`99a844d`). 3.3 — Balance de Comprobación implementada y verificada en local, pendiente de aprobación de Pedro.
+- [x] **Fase 3 — Simulador contable.** Diario, Mayor y Balance publicados en `main` y validados en escritorio (`99a844d`, `6b174f5`).
 - [ ] Fase 4 — Docente (KPIs, CRUD alumnos, progreso, tiempos, reportes).
 - [ ] Fase 5 — Pulido (PWA offline, sonidos, modo oscuro, pruebas 360px).
-
-## Operación rápida
-- Deploy manual: `cd /root/Contikids-Project && ./deploy.sh`
-- Logs: `tail -f /root/logs/contikids-deploy.log` · `tail -f /root/logs/contikids-webhook.log` · `docker logs -f contikids-api`
-- Rollback: `for i in migrate api web; do docker tag contikids-$i:previous contikids-$i:latest; done && docker compose up -d`
-- Forzar rebuild: `FORCE_REBUILD=1 ./deploy.sh` (por defecto, un push con solo docs no reconstruye).
-- Credenciales demo: docente `docente@contikids.test` (contraseña = `SEED_TEACHER_PASSWORD` del `.env`), sección `DEMO-5A`. Los PIN se imprimieron en el primer seed y se pasaron por chat; para regenerarlos: `SEED_RESET_DEMO_PINS=1 pnpm db:seed`.
-- Desbloquear un alumno a mano (si se pasa de intentos): esperar `pinLockMinutes` (5 min) o `docker compose exec postgres psql -U contikids -d contikids -c 'UPDATE "Student" SET "lockedUntil"=NULL, "failedPinCount"=0 WHERE username=...'`.
-- Probar la API: Swagger en https://contikids.pedroservicios.xyz/api/docs · estado técnico en `/estado`.
-- CI: pestaña **Actions** de GitHub (`gh` no está instalado en el VPS).
-
-## Estado del entorno al pausar (2026-11-18, 07:30 Caracas)
-- En vivo: `contikids-postgres`, `contikids-api` y `contikids-web` (healthy); `contikids-migrate` terminó con 0. Último deploy: `44c679f` (solo docs, sin rebuild); último build completo: `f3bbae9`.
-- El webhook `contikids-webhook` (PM2) sigue activo: cada push a `main` despliega solo.
-- No queda ningún servidor de desarrollo corriendo (la API y Vite de prueba se apagaron con `timeout`).
-- El alumno demo "Gabriel" quedó bloqueado a propósito por la prueba de bloqueo; se desbloquea solo a los 5 minutos (07:31).
-- Disco ~72 %, swap 2 GB.
 
 ## Notas para el mockup → app
 - ✅ Waddles y el logo ya están como archivos en `apps/web/src/assets` (no base64).

@@ -5,6 +5,7 @@
 > Responde y comenta el código en **español**; nombres de código (variables, funciones, tablas) en **inglés**.
 
 ### Historial de cambios
+- **24 de diciembre de 2026 · Fase 3 completada.** Diario y Mayor publicados en `99a844d`, Balance en `6b174f5`. Pedro validó las tres pantallas en producción en escritorio y aprobó +40 XP para el Balance. El esquema de datos sigue en v1.3. Ver [progreso](../progreso.md) y [hoja de ruta](HOJA_DE_RUTA.md).
 - **v1.3 (2026-11-20, Fase 2):** `AttemptAnswer.tryNumber` (+ único `(attemptId, questionId, tryNumber)`) para el reintento con pista; `Attempt.stars` y `SubmoduleProgress.bestStars` (estrellas 0–3); `AnswerOption.order` (+ único `(questionId, order)`; el seed usa `upsert` y la migración rellena `order` por pregunta); tabla nueva `RewardGrant` con único `(studentId, key)`: cada premio se paga **una sola vez** y queda el historial. Todo aditivo: no se borró ni renombró nada. Los valores del juego (puntos, XP, monedas) viven en `packages/shared/src/game-rules.ts`.
 - **v1.2 (2026-11-18):** claves únicas `Lesson(moduleId, order)`, `ContentBlock(lessonId, order)`, `Quiz(moduleId, type)` y `Question(quizId, order)` (el seed usa `upsert`; un módulo tiene a lo sumo un QUIZ y un EXAM).
 - **v1.1 (2026-11-17):** `Section.code`; nuevo modelo `Scenario` (agrupa las operaciones de una historia); intentos del Libro Diario en `JournalAttempt` (solo los asientos correctos son `JournalEntry`); Mayor y Balance calculados solo con asientos correctos del escenario; relación `PlaySession → LearningModule`; códigos de cuenta cortos (`1.1`, `4.1`); desafío final = **6 operaciones**; todos los ejemplos en **Bs.**
@@ -12,46 +13,15 @@
 
 ---
 
-## 0. Repositorio y entorno de trabajo (LEER PRIMERO)
+## 0. Repositorio y entorno de trabajo
 
-| Dato | Valor |
-|---|---|
-| Repositorio GitHub (**público**) | `pedrocabezaremoto/contikids-aventura-financiera` |
-| Remote SSH (usar este) | `git@github.com:pedrocabezaremoto/contikids-aventura-financiera.git` |
-| Web | https://github.com/pedrocabezaremoto/contikids-aventura-financiera |
-| Carpeta de trabajo en el VPS | `/root/Contikids-Project` (repo git propio; el repo de `/root` lo ignora) |
-| Referencias del equipo (originales) | `/root/Contikids-Project/files-htmlsANDother/Contikids-Project/` (no se sube) |
-| Referencias en el repo | `docs/design-refs/` |
-| Rama principal | `main` |
-
-El VPS ya tiene llave SSH conectada a GitHub. **No usar HTTPS ni tokens.**
-
-### Primer arranque
-```bash
-cd /root/Contikids-Project
-ssh -T git@github.com                      # debe saludar a pedrocabezaremoto
-git init -b main
-git remote add origin git@github.com:pedrocabezaremoto/contikids-aventura-financiera.git
-mkdir -p docs/design-refs
-cp files-htmlsANDother/Contikids-Project/*.html docs/design-refs/
-cp files-htmlsANDother/Contikids-Project/*.jpeg docs/design-refs/
-# docs/CONTIKIDS_CONTEXTO_LLM.md y docs/design-refs/libro_diario_propuesta.html ya van en el repo
-echo "files-htmlsANDother/" >> .gitignore   # la carpeta original NO se sube
-git add . && git commit -m "docs: contexto del proyecto y referencias de diseño"
-git push -u origin main
-```
-
-### ⚠️ Reglas por ser repositorio PÚBLICO
-- **NO subir `CONTIKIDS_Documento_Informativo.pdf`**: contiene números de cédula de los integrantes. Si se necesita en el repo, subir una versión sin cédulas.
-- Nunca commitear `.env`, llaves, contraseñas ni backups de la base de datos. Solo `.env.example`.
-- Los datos del seed (alumnos, docente) deben ser **ficticios**.
-- `.gitignore` mínimo: `node_modules/ dist/ .env *.env.local coverage/ *.db *.sql.gz files-htmlsANDother/`.
+El [repositorio público](https://github.com/pedrocabezaremoto/contikids-aventura-financiera) usa la rama `main`. Seguir la [guía de relevo](HOJA_DE_RUTA.md) para clonar por SSH. Las referencias públicas están en `docs/design-refs/`. Usar únicamente datos ficticios. Mantener fuera de Git las credenciales, configuraciones privadas, copias de bases de datos y documentos personales. Comprobar `git ls-files` antes de publicar.
 
 ### Demo sin internet (laptop)
 El objetivo final es poder presentar el proyecto en una laptop **sin conexión**:
 - Todo dentro de Docker Compose; **cero dependencias de CDN** en la app final (fuentes, íconos e imágenes self-hosted; Tailwind compilado, nunca `cdn.tailwindcss.com`).
-- En el VPS: `docker compose build` → `docker save -o contikids-images.tar <imágenes>`.
-- En la laptop: `docker load -i contikids-images.tar` → `docker compose up -d` → abrir `http://localhost`.
+- En el equipo de preparación: `docker compose build` → `docker save -o contikids-images.tar <imágenes>`.
+- En la laptop: `docker load -i contikids-images.tar` → `docker compose up -d` → abrir la aplicación local.
 - El seed debe crear una sección demo con alumnos ficticios y progreso variado para mostrar el panel docente con datos.
 
 ---
@@ -59,7 +29,7 @@ El objetivo final es poder presentar el proyecto en una laptop **sin conexión**
 ## 1. Qué es el proyecto
 
 - **Producto:** CONTIKIDS "Aventura financiera" — aplicación web educativa gamificada para enseñar contabilidad básica a niños de **9 a 11 años**.
-- **Contexto académico:** UNERG (Universidad Rómulo Gallegos), cátedra Sistemas de Información III, Sección 1, Prof. Adriana Roa. Grupo de 7 integrantes; Pedro Cabeza lleva la parte técnica.
+- **Contexto académico:** UNERG (Universidad Rómulo Gallegos), cátedra Sistemas de Información III.
 - **Título académico:** "Simulador de Procesos Contables Básicos (Libro Diario, Mayor y Balance de Comprobación) bajo un Entorno Gamificado para Estudiantes de Primaria".
   → **Obligatorio:** el sistema DEBE tener actividades reales de **Libro Diario, Libro Mayor y Balance de Comprobación** (adaptadas a niños).
 - **Mascota guía:** **Waddles**, un cerdito-alcancía. Da bienvenida, pistas, ánimo y celebra logros.
@@ -107,50 +77,24 @@ El PDF del equipo menciona escritorio con Python + Tkinter + SQLite. **Eso queda
 - Esquemas **Zod** y tipos TS usados por web y api (un solo contrato).
 - Helper `formatBs(monto)` (ver §6).
 
-### Infraestructura (VPS)
+### Infraestructura
 - **pnpm workspaces** (monorepo)
-- **Docker Compose:** `postgres`, `api`, `web` (build estático servido por **Nginx**), Nginx como reverse proxy + HTTPS (Let's Encrypt)
+- **Docker Compose:** `postgres`, `api`, `web` (build estático servido por **Nginx**), con acceso público por HTTPS
 - **GitHub Actions:** lint + typecheck + tests en cada PR
 
 ---
 
 ## 4. Estructura del repositorio
 
-```
-contikids/
-├── apps/
-│   ├── web/                 # React + Vite (PWA)
-│   │   └── src/
-│   │       ├── app/         # router, providers, layout
-│   │       ├── features/
-│   │       │   ├── auth/            # elegir rol, login docente, código de sección, perfil + PIN
-│   │       │   ├── student-map/     # mapa de islas + zoom a submódulos
-│   │       │   ├── lesson/          # lección paso a paso con Waddles
-│   │       │   ├── quiz/            # quiz con feedback inmediato
-│   │       │   ├── exam/            # prueba final del módulo
-│   │       │   ├── ledger/          # Libro Diario, Mayor (cuentas T), Balance (por escenario)
-│   │       │   ├── rewards/         # medallas y monedas
-│   │       │   ├── profile/
-│   │       │   ├── settings/
-│   │       │   └── teacher/         # dashboard, alumnos, progreso, tiempos, reportes
-│   │       ├── components/ui/       # Button, Card, Pill, ProgressBar, Toast, Waddles
-│   │       ├── hooks/  lib/  styles/
-│   │       └── assets/              # logo, Waddles (estados), islas, íconos
-│   └── api/                 # NestJS
-│       ├── src/modules/ (auth, students, sections, modules, lessons, quizzes,
-│       │                 attempts, scenarios, journal, progress, rewards, sessions,
-│       │                 reports, settings)
-│       └── prisma/ (schema.prisma, migrations/, seed.ts)
-├── packages/shared/         # zod schemas + tipos + formatBs
-├── docs/
-│   ├── CONTIKIDS_CONTEXTO_LLM.md   # este archivo
-│   └── design-refs/                # HTML y diagramas del equipo (SOLO referencia)
-├── docker-compose.yml
-├── .github/workflows/ci.yml
-└── README.md
-```
-
----
+| Ubicación | Función |
+| --- | --- |
+| `apps/web/src/App.tsx` | Rutas y control de acceso por rol. |
+| `apps/web/src/student/journal/` | Diario, Mayor, Balance y teclado numérico. |
+| `apps/web/src/styles/index.css` | Tokens de color, temas y componentes de interfaz. |
+| `apps/api/src/journal/` | Controlador, permisos, cálculos, validaciones y pruebas del simulador. |
+| `apps/api/prisma/` | Esquema, migraciones y datos ficticios del escenario. |
+| `packages/shared/src/` | Contratos compartidos, `formatBs` y reglas de recompensa. |
+| `docs/` | Contexto, planes, hoja de ruta y referencias visuales. |
 
 ## 5. Sistema de diseño (unificado)
 
@@ -214,7 +158,7 @@ Cada módulo tiene 3 submódulos: **1. Lección → 2. Quiz → 3. Prueba**. Se 
 
 ## 7. Gamificación (reglas)
 
-- **XP** por actividad completada: Lección +20, Quiz +30, Prueba +50 (configurable). Asiento correcto en el simulador: +30.
+- **XP** por actividad completada: Lección +20, Quiz +30, Prueba +50 (configurable). En el simulador cada primer asiento correcto concede +10 XP, el cierre del Mayor +30 XP y el del Balance +40 XP (`GAME_RULES.trialBalanceCompletionXp`). Cada premio se registra una sola vez en `RewardGrant`. El Balance no otorga la medalla final de M5.
 - **Monedas Waddles**: +1 por respuesta correcta en quiz; bonus al aprobar la prueba.
 - **Medallas**: una por módulo (ej. "Maestra del Dinero", "Guardián de la Balanza", "Contador Estrella" al completar los 5).
 - **NO hay corazones ni vidas** (Pere Marquès: sin penalizaciones frustrantes). Se eliminan del quiz.
@@ -570,13 +514,23 @@ model SystemSettings {
 | `GET /modules/:id` | estudiante | CU-03 (3 submódulos y su estado). `:id` = id o código (`M1`); módulo cerrado → 403 `CONTENT_LOCKED` |
 | `GET /lessons/:id` · `POST /lessons/:id/complete` | estudiante | CU-04 |
 | `GET /quizzes/:id` · `POST /quizzes/:id/attempts` · `POST /attempts/:id/answers` · `POST /attempts/:id/finish` | estudiante | CU-05, CU-06, CU-06.1 |
-| `GET /scenarios/:id` | estudiante | operaciones del escenario + cuáles ya registró |
-| `POST /exercises/:id/journal-attempts` | estudiante | Libro Diario: guarda el intento; si es correcto crea el `JournalEntry` y devuelve +XP; si no, devuelve el **primer** `errorCode` |
-| `GET /me/scenarios/:id/journal` · `GET /me/scenarios/:id/ledger` · `GET /me/scenarios/:id/trial-balance` | estudiante | Diario, Mayor y Balance del escenario (solo asientos correctos) |
+| `GET /me/scenarios` | estudiante | Escenarios habilitados y accesos al Mayor y al Balance. |
+| `GET /scenarios/:id` | estudiante | Operaciones, cuentas y estado de registro. |
+| `GET /me/scenarios/:id/journal` | estudiante | Asientos aprobados del alumno. |
+| `POST /exercises/:id/journal-attempts` | estudiante | Registra el intento. Solo un acierto genera el asiento y sus líneas. |
+| `GET /me/scenarios/:id/ledger` | estudiante | Cuentas T, movimientos y estado de cierre. |
+| `POST /me/scenarios/:id/ledger/complete` | estudiante | Comprueba los traslados y saldos tras registrar las seis operaciones. |
+| `GET /me/scenarios/:id/trial-balance` | estudiante | Exige el Mayor cerrado. Devuelve tres casillas vacías o el repaso resuelto. |
+| `POST /me/scenarios/:id/trial-balance/complete` | estudiante | Exige el Mayor cerrado. Comprueba casillas y totales, devuelve correcciones o la ganancia y los XP. |
 | `GET /me/rewards` · `GET /me/profile` · `PATCH /me/settings` | estudiante | |
+
+**Fase 4 · contratos pendientes de implementación**
+
+| Método y ruta | Rol | Caso de uso |
+|---|---|---|
 | `POST /sessions/heartbeat` | estudiante | CU-07 |
 | `GET /teacher/dashboard?sectionId=` | docente | CU-08 (4 KPIs) |
-| `GET/POST/PATCH/DELETE /teacher/students` · `POST /teacher/students/:id/reset-pin` | docente | CU-09, CU-10 |
+| `GET/POST /teacher/students` · `PATCH/DELETE /teacher/students/:id` · `POST /teacher/students/:id/reset-pin` | docente | CU-09, CU-10 |
 | `GET /teacher/students/:id/progress` | docente | CU-11 |
 | `GET /teacher/time-control?sectionId=` | docente | CU-12 |
 | `GET /teacher/reports?scope=group|student&format=xlsx|pdf` | docente | CU-13 |
@@ -596,8 +550,8 @@ Reglas de negocio en el backend (nunca confiar en el cliente): cálculo de nota,
 | Lección | `lecci_n_interactiva_el_mundo_del_dinero.html` | Paso X de N, Waddles en lugar del sol |
 | Quiz | `quiz_interactivo_el_mundo_del_dinero.html` | Opciones en 1 columna en móvil |
 | Prueba / Reto final | `evaluaci_n_el_mundo_del_dinero.html` | Botones de clasificación debajo del enunciado en móvil |
-| Libro Diario | `libro_diario_propuesta.html` | Mockup aprobado — ver §11 |
-| Libro Mayor / Balance | **No existe referencia — diseñar** | Ver §11 |
+| Libro Diario | `libro_diario_propuesta.html` | Mockup pendiente de incorporar. Ver §11 |
+| Libro Mayor / Balance | Pantallas publicadas en `apps/web/src/student/journal/` | Ver §11 |
 | Recompensas | `recompensas_contikids.html` | Grid 1 col (móvil) / 3 col (desktop) |
 | Perfil | `perfil_del_estudiante_contikids.html` | Agregar medallas y progreso por módulo |
 | Configuración | `configuraci_n_contikids.html` | Sonido, recordatorios, tema claro/oscuro |
@@ -609,8 +563,7 @@ Las imágenes con URL `lh3.googleusercontent.com` en los HTML son temporales y *
 
 ## 11. Simulador contable (pieza central de la nota)
 
-Referencia visual: `docs/design-refs/libro_diario_propuesta.html` (mockup aprobado para construir).
-Al pasarlo a la app: Waddles va como asset (`apps/web/src/assets`), no como base64; fuentes self-hosted; la validación del asiento la hace el backend (el mockup valida en el navegador solo para la demo).
+El [plan de la Fase 3](FASE3_PLAN.md) recoge los movimientos y la [hoja de ruta](HOJA_DE_RUTA.md) contiene el desglose por cuenta. El servidor obtiene los movimientos de `JournalEntry` y `JournalLine` del alumno y escenario autorizados. Nunca incorpora `JournalAttempt` a los totales.
 
 ### 11.1 Plan de cuentas infantil (seed)
 | Código | Cuenta (nombre para niños) | Tipo | Naturaleza |
@@ -625,10 +578,10 @@ Al pasarlo a la app: Waddles va como asset (`apps/web/src/assets`), no como base
 
 ### 11.2 Libro Diario — pantalla "Registra la operación"
 Cada pantalla es una operación (`PracticeExercise`) de un escenario (`Scenario`). Flujo (mobile-first):
-1. **Tarjeta de la operación** arriba: día, dibujo y enunciado. Ej.: *"Día 2 — Vendes 4 vasos de limonada y te pagan Bs. 80 en efectivo."*
+1. **Tarjeta de la operación** arriba: día, dibujo y enunciado. Ej.: *"Día 3 — Vendes 4 vasos de limonada y te pagan Bs. 80 en efectivo."*
 2. **Pregunta guía de Waddles** (andamiaje, se puede ocultar): "¿Qué cuenta **recibe** el dinero? ¿De dónde **sale**?"
 3. **Banco de cuentas**: fichas de colores (una por cuenta del plan). Se **arrastran** (dnd-kit, táctil) o se **tocan** y luego se toca la columna destino (alternativa accesible obligatoria).
-4. **Asiento** con dos zonas: **DEBE (entra / recibe)** en verde y **HABER (sale / entrega)** en azul. Cada ficha soltada pide el monto con un **teclado numérico grande** propio (no el teclado del sistema).
+4. **Asiento** con dos zonas: **DEBE (entra / recibe)** en verde y **HABER (sale / de dónde viene)** en azul. Cada ficha soltada pide el monto con un **teclado numérico grande** propio (no el teclado del sistema).
 5. **Balanza en vivo** abajo: muestra Σ Debe vs Σ Haber y se inclina; al igualarse, se nivela con animación.
 6. Botón **"Revisar asiento"** → `POST /exercises/:id/journal-attempts`. **Cada intento se guarda en `JournalAttempt`** (para el docente: cuántos intentos, qué error).
    - Correcto → se crea el `JournalEntry` + `JournalLine`, confeti, +XP, el asiento pasa a la tabla del **Libro Diario** (N.º, día, cuenta, debe, haber, glosa).
@@ -640,36 +593,33 @@ Cada pantalla es una operación (`PracticeExercise`) de un escenario (`Scenario`
 - Una **cuenta T** por cuenta usada (título arriba, Debe a la izquierda, Haber a la derecha).
 - Ejercicio: el niño toca un renglón del Diario y lo **lleva** a la T correcta y al lado correcto.
 - Al final de cada T se calcula el **saldo** (el niño elige "¿de qué lado queda el saldo?").
-- En móvil: carrusel de cuentas T (deslizar), una por pantalla.
+- En móvil se selecciona una cuenta T por pantalla. Al completar los 12 renglones y los 6 saldos se registra el cierre `LEDGER:<id>`. La cuenta 2.1 queda «Sin saldo».
 
-### 11.4 Balance de Comprobación — "¿Cuadra la balanza?"
-- Se calcula con los **asientos correctos del escenario**.
-- Tabla: Cuenta | Suma Debe | Suma Haber | Saldo deudor | Saldo acreedor.
-- El niño completa 2–3 celdas vacías y verifica que **Total Debe = Total Haber**.
-- Si cuadra: la balanza gigante de Waddles se equilibra + medalla. Si no: resalta la fila con error.
-- En móvil: tabla con columnas fijas y scroll horizontal SOLO dentro de la tabla, o vista de tarjetas por cuenta.
+### 11.4 Balance de Comprobación — «¿Cuadra la balanza?»
 
-### 11.5 Desafío final (Módulo 5 — escenario "Mi puesto de limonada")
-Un `Scenario` con **exactamente 6 operaciones** (`PracticeExercise`, order 1–6) de una semana:
-1. Aporto mis ahorros para empezar el puesto (Caja / Capital).
-2. Compro limones (Mercancía / Caja).
-3. Vendo limonada (Caja / Ventas).
-4. Un familiar me presta dinero (Caja / Préstamos por pagar).
-5. Pago el préstamo (Préstamos por pagar / Caja).
-6. Compro vasos (Gastos / Caja).
+- La consulta y el cierre requieren rol `STUDENT`, permiso del escenario y Mayor completado por el mismo alumno en ese escenario. Ambas rutas devuelven `403 LEDGER_REQUIRED` si falta el cierre, incluso en demo.
+- En escritorio se muestran Cuenta, Suma Debe, Suma Haber, Saldo deudor y Saldo acreedor. En móvil se apilan tarjetas con totales al pie. Las dos balanzas reaccionan a los importes ingresados con el teclado propio.
+- Completar el saldo deudor de Caja (Bs. 130), el de Mercancía (Bs. 30) y la suma Haber de Ventas (Bs. 80). El servidor verifica cada casilla y los cuatro totales, incluso si dos errores se compensan. Waddles indica la cuenta y columna que revisar.
+- Al acertar se muestra la ganancia con una celebración que respeta la preferencia de movimiento reducido. El registro `TRIAL_BALANCE:<id>` evita duplicar los +40 XP. El repaso es de solo lectura y no se concede la medalla de M5.
 
-→ registrar las 6 en el Diario → mayorizar → Balance de Comprobación → ver la ganancia de la semana (Ventas − Gastos). Todos los montos en Bs., redondos y pequeños; los define el equipo de Contenido.
+### 11.5 Mi puesto de limonada (`M5_LEMONADE_WEEK`)
 
----
+Los seis días registran aporte de capital (Bs. 100), compra de limones (Bs. 30), venta (Bs. 80), préstamo (Bs. 50), devolución (Bs. 50) y gasto en vasos (Bs. 20). Producen doce líneas en seis cuentas.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Sumas | Debe Bs. 330,00 = Haber Bs. 330,00 |
+| Saldos | Deudor Bs. 180,00 = Acreedor Bs. 180,00 |
+| Ganancia semanal | Ventas Bs. 80,00 − Gastos Bs. 20,00 = Bs. 60,00 |
 
 ## 12. Seguridad y privacidad (son menores de edad)
 
 - No guardar apellidos completos ni datos sensibles más allá de lo necesario.
-- **El PIN nunca se muestra ni se exporta** (se guarda como hash y no se puede leer). En el panel docente la columna PIN se elimina. Flujo correcto: botón **"Restablecer PIN"** → el sistema genera un PIN nuevo → se muestra **una sola vez** al docente en un modal ("Anótalo y entrégaselo a Sofía") → desde ahí solo existe el hash.
+- **El PIN existente nunca se muestra ni se exporta** (se guarda como hash y no se puede leer). En el panel docente la columna PIN se elimina. Flujo correcto: botón **"Restablecer PIN"** → el sistema genera un PIN nuevo → se muestra **una sola vez** al docente en un modal ("Anótalo y entrégaselo a Sofía") → desde ahí solo existe el hash.
 - PIN y contraseña con argon2; bloqueo temporal tras `maxPinAttempts` fallidos.
 - El login de estudiante solo lista los perfiles de **una sección**, identificada por `Section.code` (código que se escribe en el dispositivo del aula).
 - HTTPS obligatorio; CORS restringido al dominio; headers con `helmet`.
-- Variables en `.env` (nunca commitear). Proveer `.env.example`.
+- Mantener la configuración privada fuera del control de versiones.
 
 ---
 
@@ -684,11 +634,11 @@ Un `Scenario` con **exactamente 6 operaciones** (`PracticeExercise`, order 1–6
 
 ## 14. Plan de trabajo por fases
 
-1. **Fase 0 — Base:** monorepo pnpm, Docker Compose (Postgres), NestJS + Prisma + seed (módulos, contenido del prototipo, plan de cuentas, escenario de la limonada), Vite + Tailwind con tokens §5, CI.
-2. **Fase 1 — Acceso:** bienvenida, login docente, código de sección + perfiles + PIN, guards por rol.
-3. **Fase 2 — Estudiante:** mapa con desbloqueo, lección, quiz, prueba, monedas/XP/medallas, Módulo 1 completo de punta a punta.
-4. **Fase 3 — Simulador contable:** Diario, Mayor, Balance por escenario (Módulos 4 y 5).
-5. **Fase 4 — Docente:** dashboard KPIs, CRUD alumnos, progreso M1–M5, control de tiempos, reportes Excel/PDF.
-6. **Fase 5 — Pulido:** PWA offline, sonidos, modo oscuro, pruebas en Android 360px, despliegue en VPS con HTTPS.
+- **Fases 0 y 0.5 completadas.** Base del proyecto y despliegue automático.
+- **Fase 1 completada.** Acceso de estudiantes y docentes.
+- **Fase 2 completada.** Mapa, M1, perfil, recompensas y demos. Falta desarrollar el contenido educativo de M2–M5.
+- **Fase 3 completada y desplegada.** Diario y Mayor (`99a844d`) y Balance (`6b174f5`) validados en vivo en escritorio. Pendientes la prueba en Android real a 360×740 y la confirmación de CI por Pedro.
+- **Fase 4 pendiente.** Panel Administrativo Docente (CU-07 a CU-13). Consultar la [guía de relevo](HOJA_DE_RUTA.md).
+- **Fase 5 pendiente.** PWA, sonidos opcionales, modo oscuro, Android real y paquete Docker sin conexión.
 
 **Definición de terminado de cada pantalla:** funciona en 360px sin scroll horizontal, tiene estados de carga/vacío/error, y usa los tokens §5.

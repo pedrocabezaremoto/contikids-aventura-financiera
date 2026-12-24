@@ -1,6 +1,8 @@
 # Fase 3 — Simulador contable
 
-Plan y montos aprobados por Pedro el 2 de diciembre de 2026. El simulador de M4–M5 (CU-14) sigue el [§11 del contexto técnico](CONTIKIDS_CONTEXTO_LLM.md). Diario y Mayor están en producción desde `99a844d`. La próxima entrega comprende únicamente la [3.3](HOJA_DE_RUTA.md#33--balance-de-comprobación). El mockup aprobado del Diario, `libro_diario_propuesta.html`, sigue pendiente de incorporación en `docs/design-refs/`.
+**Fase 3 completada.** Las subfases 3.1, 3.2 y 3.3 están implementadas, publicadas en `main`, desplegadas y validadas por Pedro en escritorio el 24 de diciembre de 2026. El Diario se publicó inicialmente en `e252df3`. El commit `99a844d` reúne las mejoras del Diario y el Mayor. El Balance se publicó en `6b174f5`. El plan y los montos se aprobaron el 2 de diciembre.
+
+Consulta el [contexto técnico, §11](CONTIKIDS_CONTEXTO_LLM.md), el [registro de validación](../progreso.md) y la [hoja de ruta](HOJA_DE_RUTA.md). Quedan pendientes la prueba en Android real a 360×740 y la confirmación de CI para `6b174f5`. El mockup aprobado `libro_diario_propuesta.html` sigue pendiente de incorporación en `docs/design-refs/`.
 
 ## 3.1 — Libro Diario
 
@@ -8,17 +10,21 @@ El alumno lee la operación y la pista opcional de Waddles, arrastra fichas de c
 
 Al pulsar **Revisar asiento**, el cliente envía las líneas a `POST /api/v1/exercises/:id/journal-attempts`. El backend identifica al alumno autenticado, comprueba el acceso al escenario y valida cuentas, lados e importes contra la solución. Cada revisión se guarda en `JournalAttempt`. Ante un error, Waddles explica el primero y permite corregir. Un acierto registra en una transacción el asiento y sus líneas. La unicidad de `JournalEntry` por alumno y ejercicio debe impedir que reintentos o envíos concurrentes dupliquen líneas o premios. La tabla del Diario muestra número, día, cuenta, Debe, Haber y glosa.
 
-**Acceso de demostración en producción.** Mientras se preparan M2 y M3, el servidor autoriza explícitamente a un perfil avanzado de DEMO-5A para el escenario `M5_LEMONADE_WEEK`. El permiso será revocable e independiente del progreso académico. La interfaz mostrará la entrada al simulador al alumno habilitado. El backend aplicará la misma autorización a lecturas y envíos, incluso mediante URL directa. Verificar acceso con el perfil elegido y rechazo con un docente y con un alumno que aún no haya desbloqueado M5. Paola V. seguirá disponible para demostrar M1 desde cero.
+**Acceso demo.** El perfil avanzado de demostración tiene acceso revocable a `M5_LEMONADE_WEEK` mientras se completa el currículo. La API comprueba el rol y los permisos en cada lectura y envío, también mediante URL directa. La excepción solo permite entrar al escenario. Cada uno de los seis asientos correctos concede +10 XP la primera vez.
 
 **Aceptación.** Enviar un asiento cuadrado con cuentas equivocadas: la balanza queda nivelada, el backend registra el intento fallido y devuelve una pista, y el Diario sigue intacto. Corregirlo y repetir el envío debe dejar un único asiento con sus líneas. Ejecutar lint, typecheck y pruebas de integración en `contikids_test`. Verificar visualmente el flujo a 360×740, incluido el acceso demo, ambos métodos de selección y el teclado.
 
 ## 3.2 — Libro Mayor en cuentas T
 
-El alumno selecciona un renglón del Diario, lo lleva a la cuenta T y al lado correspondiente, y elige de qué lado queda el saldo. El Mayor se calcula desde las `JournalLine` de los asientos correctos del alumno en ese escenario. Cada movimiento conserva la referencia al asiento de origen.
+El alumno selecciona un renglón del Diario, lo lleva a la cuenta T y al lado correspondiente, y elige de qué lado queda el saldo. El Mayor se calcula desde las `JournalLine` de los asientos correctos del alumno en ese escenario. Cada movimiento conserva la referencia al asiento de origen. Tras colocar los 12 renglones y resolver las 6 cuentas se otorgan +30 XP una sola vez. La cuenta 2.1 queda «Sin saldo».
 
 ## 3.3 — Balance de Comprobación
 
-Exigir el cierre del Mayor del alumno en este escenario tanto al consultar como al validar el Balance. Con las mismas líneas, agrupar por cuenta las sumas Debe/Haber y los saldos deudor/acreedor. El alumno completa dos o tres celdas vacías. La revisión identifica la fila que debe corregir. Al completar el desafío, se equilibran los totales, se concede la medalla y se muestra la ganancia semanal.
+La API exige el cierre del Libro Mayor del mismo alumno y escenario para consultar **y** validar el Balance, incluso en modo demo. Sin el cierre devuelve `403 LEDGER_REQUIRED`. Los cálculos usan exclusivamente los asientos aprobados. Los intentos fallidos no intervienen.
+
+El alumno completa tres casillas con el teclado propio. Los saldos deudores son Bs. 130 para Caja y Bs. 30 para Mercancía. La suma Haber de Ventas es Bs. 80. El servidor comprueba cada casilla y los cuatro totales, e indica la fila y la columna que revisar aunque dos errores se compensen.
+
+Al acertar se muestran las balanzas equilibradas, la ganancia semanal y la celebración. El primer cierre concede **+40 XP aprobados** (`GAME_RULES.trialBalanceCompletionXp`) mediante `RewardGrant`. El repaso es de solo lectura. La medalla final de M5 queda pendiente hasta completar el módulo.
 
 ## Diseño por pantalla
 
