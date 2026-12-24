@@ -11,9 +11,9 @@ Esta guía permite desarrollar y probar ContiKids en una computadora personal si
 | Fases 0 y 0.5 | Monorepo, base de datos, integración continua y despliegue automático operativos. |
 | Fases 1 y 2 | Acceso docente y estudiantil, mapa, M1 completo (lección, quiz y prueba), premios, perfil y recompensas desplegados y validados. |
 | Fase 3 | Diario y Mayor en `99a844d` y Balance en `6b174f5`. Ciclo completo validado en producción en escritorio y probado en Chrome headless en móvil. |
-| Fase 4.1 | Panel docente y resumen por sección publicados en [a6d3c5e](https://github.com/pedrocabezaremoto/contikids-aventura-financiera/commit/a6d3c5e). Validación local con 101 unitarias, 33 integraciones y Chrome en ambos tamaños. El push activó el despliegue automático. Falta constancia de la comprobación en producción. |
+| Fase 4.1 | Panel docente y resumen por sección publicados en [a6d3c5e](https://github.com/pedrocabezaremoto/contikids-aventura-financiera/commit/a6d3c5e). Validación local con 101 unitarias, 33 integraciones y Chrome en ambos tamaños. El 24 de diciembre de 2026 se verificó visualmente el panel en producción. |
 
-**Siguiente entrega:** 4.2, gestión de alumnos. Siguen 4.3–4.5, el contenido definitivo de M2–M5 y los ajustes de mapa, simulador, acceso e ilustraciones de la [hoja de ruta](HOJA_DE_RUTA.md). El escenario contable de M5 ya funciona. La fase 5 cubre PWA sin conexión, sonidos opcionales, modo oscuro, Android real y paquete Docker para el aula.
+**Siguiente entrega:** 4.2, gestión de alumnos. Siguen 4.3–4.5, el contenido definitivo de M2–M5 y los ajustes de mapa, simulador, acceso e ilustraciones. El escenario contable de M5 ya funciona. La fase 5 cubre PWA sin conexión, sonidos opcionales, modo oscuro, Android real y paquete Docker para el aula.
 
 ## Instalación local
 
