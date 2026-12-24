@@ -8,6 +8,7 @@ import { LessonsModule } from './lessons/lessons.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProgressModule } from './progress/progress.module';
 import { RateLimitModule } from './rate-limit/rate-limit.module';
+import { TeacherModule } from './teacher/teacher.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module';
     LessonsModule,
     AttemptsModule,
     JournalModule,
+    TeacherModule,
   ],
 })
 export class AppModule {}

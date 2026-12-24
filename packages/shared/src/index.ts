@@ -25,3 +25,4 @@ export type {
 } from './journal-types';
 export * from './ledger';
 export * from './trial-balance';
+export type { TeacherSection, TeacherDashboard } from './teacher';

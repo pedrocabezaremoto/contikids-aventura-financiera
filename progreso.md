@@ -1,5 +1,12 @@
 # CONTIKIDS — Progreso
 
+## Fase 4.1 · Panel docente y resumen por sección
+
+Pedro aprobó los dos criterios de [indicadores del panel](docs/FASE4_PLAN.md).
+
+- **Tiempo promedio por alumno.** Sumar el tiempo activo de las sesiones iniciadas en los últimos siete días y dividirlo entre todos los inscritos en la sección.
+- **Módulo con mayor dificultad.** Seleccionar el módulo con menor nota media entre al menos dos módulos con dos o más intentos finalizados y puntuados cada uno. Si hay empate en el mínimo o faltan datos, queda por determinar.
+
 ## 24 de diciembre de 2026 — Fase 3 completada y validada en producción en escritorio
 
 Pedro completó la revisión manual en [producción](https://contikids.pedroservicios.xyz) con el perfil demo avanzado. Las tres subfases están implementadas, publicadas en `main` y desplegadas. El commit `99a844d` reúne Diario y Mayor. El commit `6b174f5` incorpora el Balance y completa el ciclo de «Mi puesto de limonada» (`M5_LEMONADE_WEEK`).

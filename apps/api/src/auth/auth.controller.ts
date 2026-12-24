@@ -17,7 +17,7 @@ import { RateScope } from '../rate-limit/rate-scope';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { CookieOptions, Request, Response } from 'express';
 import { SectionQueryDto, StudentLoginDto, TeacherLoginDto } from './auth.dto';
-import { AuthGuard, CurrentUser, Roles } from './auth.guard';
+import { AuthGuard, CurrentUser } from './auth.guard';
 import { AuthService } from './auth.service';
 import {
   REFRESH_COOKIE,
@@ -106,12 +106,5 @@ export class MeController {
     const found = await this.auth.userFor(user);
     if (!found) throw new NotFoundException('Usuario no encontrado');
     return found;
-  }
-
-  /** Destino provisional del docente (Fase 4: panel). Solo rol TEACHER. */
-  @Get('teacher/home')
-  @Roles('TEACHER')
-  teacherHome(@CurrentUser() user: TokenPayload) {
-    return { role: user.role, message: 'Panel docente — próximamente' };
   }
 }
