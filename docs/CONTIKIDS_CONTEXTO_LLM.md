@@ -5,7 +5,7 @@
 > Responde y comenta el código en **español**; nombres de código (variables, funciones, tablas) en **inglés**.
 
 ### Historial de cambios
-- **24 de diciembre de 2026 · Fase 3 completada.** Diario y Mayor publicados en `99a844d`, Balance en `6b174f5`. Pedro validó las tres pantallas en producción en escritorio y aprobó +40 XP para el Balance. El esquema de datos sigue en v1.3. Ver [progreso](../progreso.md) y [hoja de ruta](HOJA_DE_RUTA.md).
+- **24 de diciembre de 2026 · Fase 3 completada.** Diario y Mayor publicados en `99a844d`, Balance en `6b174f5`. Pedro validó las tres pantallas en producción en escritorio y aprobó +40 XP para el Balance. El esquema de datos sigue en v1.3. Ver [estado del proyecto](GUIA_EQUIPO.md#estado) y [hoja de ruta](HOJA_DE_RUTA.md).
 - **v1.3 (2026-11-20, Fase 2):** `AttemptAnswer.tryNumber` (+ único `(attemptId, questionId, tryNumber)`) para el reintento con pista; `Attempt.stars` y `SubmoduleProgress.bestStars` (estrellas 0–3); `AnswerOption.order` (+ único `(questionId, order)`; el seed usa `upsert` y la migración rellena `order` por pregunta); tabla nueva `RewardGrant` con único `(studentId, key)`: cada premio se paga **una sola vez** y queda el historial. Todo aditivo: no se borró ni renombró nada. Los valores del juego (puntos, XP, monedas) viven en `packages/shared/src/game-rules.ts`.
 - **v1.2 (2026-11-18):** claves únicas `Lesson(moduleId, order)`, `ContentBlock(lessonId, order)`, `Quiz(moduleId, type)` y `Question(quizId, order)` (el seed usa `upsert`; un módulo tiene a lo sumo un QUIZ y un EXAM).
 - **v1.1 (2026-11-17):** `Section.code`; nuevo modelo `Scenario` (agrupa las operaciones de una historia); intentos del Libro Diario en `JournalAttempt` (solo los asientos correctos son `JournalEntry`); Mayor y Balance calculados solo con asientos correctos del escenario; relación `PlaySession → LearningModule`; códigos de cuenta cortos (`1.1`, `4.1`); desafío final = **6 operaciones**; todos los ejemplos en **Bs.**
@@ -15,7 +15,7 @@
 
 ## 0. Repositorio y entorno de trabajo
 
-El [repositorio público](https://github.com/pedrocabezaremoto/contikids-aventura-financiera) usa la rama `main`. Seguir la [guía de relevo](HOJA_DE_RUTA.md) para clonar por SSH. Las referencias públicas están en `docs/design-refs/`. Usar únicamente datos ficticios. Mantener fuera de Git las credenciales, configuraciones privadas, copias de bases de datos y documentos personales. Comprobar `git ls-files` antes de publicar.
+El [repositorio público](https://github.com/pedrocabezaremoto/contikids-aventura-financiera) usa la rama `main`. Seguir la [guía del equipo](GUIA_EQUIPO.md) para clonar por SSH. Las referencias públicas están en `docs/design-refs/`. Usar únicamente datos ficticios. Mantener fuera de Git las credenciales, configuraciones privadas, copias de bases de datos y documentos personales. Comprobar `git ls-files` antes de publicar.
 
 ### Demo sin internet (laptop)
 El objetivo final es poder presentar el proyecto en una laptop **sin conexión**:
@@ -94,7 +94,7 @@ El PDF del equipo menciona escritorio con Python + Tkinter + SQLite. **Eso queda
 | `apps/api/src/journal/` | Controlador, permisos, cálculos, validaciones y pruebas del simulador. |
 | `apps/api/prisma/` | Esquema, migraciones y datos ficticios del escenario. |
 | `packages/shared/src/` | Contratos compartidos, `formatBs` y reglas de recompensa. |
-| `docs/` | Contexto, planes, hoja de ruta y referencias visuales. |
+| `docs/` | Contexto, guía del equipo, hoja de ruta y referencias visuales. |
 
 ## 5. Sistema de diseño (unificado)
 
@@ -524,16 +524,19 @@ model SystemSettings {
 | `POST /me/scenarios/:id/trial-balance/complete` | estudiante | Exige el Mayor cerrado. Comprueba casillas y totales, devuelve correcciones o la ganancia y los XP. |
 | `GET /me/rewards` · `GET /me/profile` · `PATCH /me/settings` | estudiante | |
 
-**Fase 4 · contratos pendientes de implementación**
+**Fase 4 · contratos del panel**
+
+La 4.1 incluye ambas consultas de CU-08 y CU-08.1. Las demás rutas están previstas en la [guía del equipo](GUIA_EQUIPO.md#fase-4).
 
 | Método y ruta | Rol | Caso de uso |
 |---|---|---|
 | `POST /sessions/heartbeat` | estudiante | CU-07 |
+| `GET /teacher/sections` | docente | CU-08.1 (secciones propias) |
 | `GET /teacher/dashboard?sectionId=` | docente | CU-08 (4 KPIs) |
 | `GET/POST /teacher/students` · `PATCH/DELETE /teacher/students/:id` · `POST /teacher/students/:id/reset-pin` | docente | CU-09, CU-10 |
 | `GET /teacher/students/:id/progress` | docente | CU-11 |
 | `GET /teacher/time-control?sectionId=` | docente | CU-12 |
-| `GET /teacher/reports?scope=group|student&format=xlsx|pdf` | docente | CU-13 |
+| `GET /teacher/reports` con `scope` y `format` | docente | CU-13 |
 
 Reglas de negocio en el backend (nunca confiar en el cliente): cálculo de nota, otorgamiento de monedas/XP/medallas, desbloqueo de módulos, validación del asiento (`Σdebe = Σhaber`, cuentas y montos iguales a `PracticeExercise.solution`).
 
@@ -563,7 +566,7 @@ Las imágenes con URL `lh3.googleusercontent.com` en los HTML son temporales y *
 
 ## 11. Simulador contable (pieza central de la nota)
 
-El [plan de la Fase 3](FASE3_PLAN.md) recoge los movimientos y la [hoja de ruta](HOJA_DE_RUTA.md) contiene el desglose por cuenta. El servidor obtiene los movimientos de `JournalEntry` y `JournalLine` del alumno y escenario autorizados. Nunca incorpora `JournalAttempt` a los totales.
+La [guía de la demo](GUIA_EQUIPO.md#demo-académica-de-enero-de-2027) recoge los movimientos y la [hoja de ruta](HOJA_DE_RUTA.md) contiene el desglose por cuenta. El servidor obtiene los movimientos de `JournalEntry` y `JournalLine` del alumno y escenario autorizados. Nunca incorpora `JournalAttempt` a los totales.
 
 ### 11.1 Plan de cuentas infantil (seed)
 | Código | Cuenta (nombre para niños) | Tipo | Naturaleza |
@@ -638,7 +641,7 @@ Los seis días registran aporte de capital (Bs. 100), compra de limones (Bs. 30)
 - **Fase 1 completada.** Acceso de estudiantes y docentes.
 - **Fase 2 completada.** Mapa, M1, perfil, recompensas y demos. Falta desarrollar el contenido educativo de M2–M5.
 - **Fase 3 completada y desplegada.** Diario y Mayor (`99a844d`) y Balance (`6b174f5`) validados en vivo en escritorio. Pendientes la prueba en Android real a 360×740 y la confirmación de CI por Pedro.
-- **Fase 4 pendiente.** Panel Administrativo Docente (CU-07 a CU-13). Consultar la [guía de relevo](HOJA_DE_RUTA.md).
+- **Fase 4 en curso.** Resumen docente publicado en `a6d3c5e`. Pendientes 4.2–4.5. Consultar la [guía del equipo](GUIA_EQUIPO.md).
 - **Fase 5 pendiente.** PWA, sonidos opcionales, modo oscuro, Android real y paquete Docker sin conexión.
 
 **Definición de terminado de cada pantalla:** funciona en 360px sin scroll horizontal, tiene estados de carga/vacío/error, y usa los tokens §5.

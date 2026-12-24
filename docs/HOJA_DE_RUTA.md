@@ -2,7 +2,7 @@
 
 ## Estado al 24 de diciembre de 2026
 
-[Producción](https://contikids.pedroservicios.xyz) · [Repositorio](https://github.com/pedrocabezaremoto/contikids-aventura-financiera) · [Historial de validación](../progreso.md)
+[Producción](https://contikids.pedroservicios.xyz) · [Repositorio](https://github.com/pedrocabezaremoto/contikids-aventura-financiera) · [Estado y validación](GUIA_EQUIPO.md#estado)
 
 | Fase | Estado |
 | --- | --- |
@@ -10,14 +10,14 @@
 | 1 · Acceso | Completada. Acceso docente y estudiantil, bloqueo temporal y sesiones. |
 | 2 · Estudiante | Completada. Mapa, M1, recompensas, perfil y demos. El contenido educativo de M2–M5 queda pendiente. |
 | 3 · Simulador (CU-14) | Completada, desplegada y validada en escritorio. Diario y Mayor en `99a844d`, Balance en `6b174f5`. |
-| 4 · Panel Administrativo Docente | Siguiente fase. Aún sin iniciar. |
+| 4 · Panel Administrativo Docente | 4.1 publicada en `a6d3c5e`. Pendientes 4.2–4.5. |
 | 5 · Pulido y uso sin conexión | Pendiente. |
 
 Pedro revisará el resultado de GitHub Actions de `6b174f5` y probará el ciclo en un teléfono Android real a 360×740. La verificación móvil realizada hasta ahora corresponde a Chrome headless.
 
 ## 3.3 — Balance de Comprobación
 
-En «Mi puesto de limonada» el perfil demo avanzado puede entrar al escenario. El Diario requiere seis asientos para abrir el Mayor. Tanto la consulta como el cierre del Balance exigen el Mayor completado por el mismo alumno en ese escenario, también en demo. Estas cifras en Bs. permiten comprobar el [ejercicio publicado](FASE3_PLAN.md).
+En «Mi puesto de limonada» el perfil demo avanzado puede entrar al escenario. El Diario requiere seis asientos para abrir el Mayor. Tanto la consulta como el cierre del Balance exigen el Mayor completado por el mismo alumno en ese escenario, también en demo. Estas cifras en Bs. permiten comprobar el [ejercicio publicado](GUIA_EQUIPO.md#demo-académica-de-enero-de-2027).
 
 | Cuenta | Suma Debe | Suma Haber | Saldo deudor | Saldo acreedor |
 | --- | ---: | ---: | ---: | ---: |
@@ -64,29 +64,9 @@ Estas propuestas se registraron durante la revisión de escritorio. Quedan para 
 
 Reutilizar los nombres amigables como «mi alcancía», las ayudas breves y los iconos o personajes de cada cuenta tanto en la tabla de escritorio como en las tarjetas móviles.
 
-## Guía de relevo para el equipo — Fase 4 (Panel Administrativo Docente, CU-07 a CU-13)
+## Fase 4 · Panel Administrativo Docente (CU-07 a CU-13)
 
-Con acceso SSH a GitHub, Node 22 y pnpm 11.5.2, clonar la rama publicada y compilar los contratos compartidos.
-
-```bash
-git clone --branch main git@github.com:pedrocabezaremoto/contikids-aventura-financiera.git
-cd contikids-aventura-financiera
-pnpm install --frozen-lockfile
-pnpm --filter @contikids/shared build
-```
-
-Seguir el [README](../README.md) para configurar el entorno local con datos ficticios. Reservar `contikids_test` para integraciones. Leer el [contexto técnico](CONTIKIDS_CONTEXTO_LLM.md) (§5, §9 y §12). Reutilizar los tokens oficiales de [estilos de ContiKids](../apps/web/src/styles/index.css) definidos en `@theme`, como `--color-ink`, `--color-teal` y `--color-sky-b`, junto con `.card-game` y `.btn-game`. Mantener los controles de 48×48 px y la vista de tarjetas en móvil.
-
-**Contratos pendientes de implementación** bajo `/api/v1`. Validar en el servidor que cada docente solo acceda a sus secciones y alumnos, también al exportar. El registro de actividad corresponde a la sesión del estudiante.
-
-| Caso | Ruta prevista | Requisito |
-| --- | --- | --- |
-| CU-07 | `POST /sessions/heartbeat` | Registrar tiempo activo del alumno por módulo. |
-| CU-08 | `GET /teacher/dashboard?sectionId=…` | Cuatro indicadores por sección. Total de alumnos, avance medio, alumnos activos y alertas de tiempo. |
-| CU-09 y CU-10 | `GET` y `POST /teacher/students`, `PATCH` y `DELETE /teacher/students/:id`, `POST /teacher/students/:id/reset-pin` | Listar, crear, editar y eliminar alumnos. Mostrar el PIN nuevo una sola vez al restablecerlo. Nunca listar ni exportar PIN en texto plano. |
-| CU-11 | `GET /teacher/students/:id/progress` | Consultar avance M1–M5, medallas y resultados del simulador por alumno. |
-| CU-12 | `GET /teacher/time-control?sectionId=…` | Mostrar tiempos y la alerta «¡Tiempo alto!» al superar el umbral configurado. |
-| CU-13 | `GET /teacher/reports` | Exportar por sección o alumno (`scope` con `group` o `student`) a Excel o PDF (`format` con `xlsx` o `pdf`). |
+La [guía del equipo](GUIA_EQUIPO.md#fase-4) reúne los indicadores aprobados de la 4.1, los contratos, los controles de acceso y las pruebas de cada entrega. El siguiente paso es 4.2, gestión de alumnos y restablecimiento de PIN. Después siguen progreso, control de tiempos y exportación de informes.
 
 ## Fase 5 — Pulido y uso sin conexión
 
